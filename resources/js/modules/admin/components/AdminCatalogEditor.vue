@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted, onScopeDispose, ref } from 'vue';
+import { computed, onMounted, onScopeDispose, ref, useId } from 'vue';
+import UiConfirmDialog from '@/components/overlays/UiConfirmDialog.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiForm from '@/components/forms/UiForm.vue';
@@ -13,6 +14,9 @@ import { catalogs } from '../workbench';
 import { useAdminQuery } from '../composables/useAdminQuery';
 import { loadAdminRecord } from '../api';
 import { fetchJobTypes, saveCatalogRecord } from '../api/catalogEditor';
+import { initialValues as companyValues, companyPayload } from './Companies/fields';
+import { initialValues as jobValues, jobPayload } from './Jobs/fields';
+import { accountValues, accountPayload, reportValues } from '../catalogFields';
 import AdminCatalogFields from './AdminCatalogFields.vue';
 
 const props = defineProps({ kind: { type: String, required: true }, record: Object });
@@ -23,6 +27,10 @@ const saving = ref(false);
 const errors = ref({});
 const failure = ref('');
 const fields = ref({});
+const formId = useId();
+const icons = { users: 'profile', candidates: 'resume', companies: 'companies', jobs: 'jobs', moderation: 'security' };
+const discard = ref(false);
+let initialPayload;
 const creating = !props.record;
 const account = ['users', 'candidates'].includes(props.kind);
 const routeName = ['audience.admin', account ? 'users' : props.kind, creating ? 'store' : 'replace'].join('.');
@@ -30,42 +38,47 @@ const title = computed(() => [t(creating ? 'admin.ui.add-entry' : 'common.ui.edi
     props.record?.name ?? props.record?.title ?? t('navigation.admin.' + props.kind)].join(' · '));
 const controller = new AbortController();
 let attempt;
+const original = ref(null);
 const { data, error, errorState, load } = useAdminQuery(async (signal) => {
     const source = !creating && props.kind === 'candidates'
         ? (await loadAdminRecord(catalogs.users.show(props.record.id), { signal, cache: false })).data
         : props.record;
-    const types = props.kind === 'jobs' ? await fetchJobTypes({ signal, params: { lang: language.current } }) : [];
-    if (!signal.aborted) fields.value = initialValues(source);
+    original.value = source;
+    const types = props.kind === 'jobs' || (account && (!source || source.role === 'candidate')) ? await fetchJobTypes({ signal, params: { lang: language.current } }) : [];
+    if (!signal.aborted) {
+        fields.value = initialValues(source);
+        initialPayload = JSON.stringify(payloadForSave());
+    }
     return { data: { types } };
 });
 
 function initialValues(record) {
-    if (account) {
-        return {
-            first_name: record?.first_name ?? '', last_name: record?.last_name ?? '',
-            ...(creating ? { role: 'candidate', email: '' } : {}),
-        };
-    }
-    if (props.kind === 'companies') {
-        return { name: record?.name ?? '', website: record?.website ?? '', ...(creating ? { owner_id: null } : {}) };
-    }
-    return {
-        title: record?.title ?? '', description: record?.description ?? '', location: record?.location ?? '',
-        category_id: record?.category_id ?? null, job_type_id: record?.job_type_id ?? null,
-        salary_range: record?.salary_range ?? '', ...(creating ? { company_id: null } : {}),
-    };
+    if (account) return accountValues(record);
+    if (props.kind === 'companies') return companyValues(record);
+    if (props.kind === 'moderation') return reportValues(record);
+    return jobValues(record);
+}
+
+function payloadForSave() {
+    if (account) return accountPayload(fields.value, original.value);
+    if (props.kind === 'companies') return companyPayload(fields.value, original.value);
+    if (props.kind === 'jobs') return jobPayload(fields.value, original.value);
+    return { ...fields.value };
+}
+
+function closeEditor() {
+    if (saving.value) return;
+    if (data.value && initialPayload !== JSON.stringify(payloadForSave())) discard.value = true;
+    else emit('close');
 }
 
 async function save() {
-    if (saving.value || !data.value) return;
+    if (saving.value || !data.value || fields.value.optionsReady === false) return;
     saving.value = true;
     errors.value = {};
     failure.value = '';
     try {
-        const payload = { ...fields.value };
-        for (const key of ['website', 'salary_range']) {
-            if (payload[key] === '') payload[key] = null;
-        }
+        const payload = payloadForSave();
         const body = JSON.stringify(payload);
         if (attempt?.body !== body) attempt = { body, key: crypto.randomUUID() };
         const response = await saveCatalogRecord(props.kind, props.record?.id ?? null, payload, attempt.key, controller.signal);
@@ -84,22 +97,24 @@ onScopeDispose(() => controller.abort());
 </script>
 
 <template>
-  <UiModal open scrollable size="lg" :title="title" :busy="saving" :close-on-backdrop="false"
-    :close-label="t('common.ui.close')" @close="emit('close')">
+  <UiModal open scrollable :editor-icon="icons[kind]" :size="kind === 'moderation' ? 'lg' : 'xl'" :title="title" :busy="saving" :close-on-backdrop="false"
+    :close-label="t('common.ui.close')" @close="closeEditor">
     <StateBlock v-if="error" :state="errorState" :message="error" :action-label="t('common.retry')" @action="load" />
     <StateBlock v-else-if="!data" state="loading" />
-    <UiForm v-else :validation-route="routeName" :validation-values="fields" class="space-y-4" @submit="save">
+    <UiForm v-else :id="formId" :validation-route="routeName" :validation-values="fields" class="space-y-4" @submit="save">
       <FormErrorSummary :errors="errors" focus-on-error />
       <UiAlert v-if="failure" variant="danger" :message="failure" announce />
       <UiAlert v-if="creating && account" :message="t('admin.catalog.activation')" />
-      <UiAlert v-if="creating && !account" :message="t('admin.catalog.draft')" />
-      <fieldset :disabled="saving" class="min-w-0">
-        <AdminCatalogFields v-model="fields" :types="data.types" :kind="kind" :creating="creating" :errors="errors" />
+      <UiAlert v-if="creating && !account && kind !== 'moderation'" :message="t('admin.catalog.draft')" />
+      <fieldset :disabled="saving" class="grid min-w-0 gap-4">
+        <AdminCatalogFields v-model="fields" :types="data.types" :record="original" :kind="kind" :creating="creating" :errors="errors" />
       </fieldset>
-      <div class="flex flex-wrap justify-end gap-2">
-        <UiButton icon="close" variant="secondary" :disabled="saving" @click="emit('close')">{{ t('editor.cancel') }}</UiButton>
-        <UiButton icon="save" type="submit" :loading="saving">{{ t('admin.ui.save-entry') }}</UiButton>
-      </div>
     </UiForm>
+    <template v-if="data && !error" #footer>
+      <UiButton icon="close" variant="secondary" :disabled="saving" @click="closeEditor">{{ t('editor.cancel') }}</UiButton>
+      <UiButton icon="save" type="submit" :form="formId" :disabled="fields.optionsReady === false" :loading="saving">{{ t('admin.ui.save-entry') }}</UiButton>
+    </template>
   </UiModal>
+  <UiConfirmDialog v-if="discard" open :title="t('admin.translations.discard')" :description="t('admin.catalog.discardHint')"
+    :confirm-label="t('admin.translations.discard')" @cancel="discard = false" @confirm="emit('close')" />
 </template>

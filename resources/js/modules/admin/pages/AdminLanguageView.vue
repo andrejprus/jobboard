@@ -177,7 +177,7 @@ onMounted(languages.load);
       <template #cell-translation_percent="{ value }">{{ value }}%</template>
       <template #cell-edit="{ row }"><UiButton icon="settings" :disabled="busy" type="button" variant="secondary" size="sm" @click="edit(row)">{{ uiText('admin.ui.manage') }}</UiButton></template>
     </UiDataTable>
-    <UiCard variant="surface" as="div" v-if="selected" class="space-y-5 p-5">
+    <UiCard variant="surface" as="div" v-if="selected" class="ui-editor-inline space-y-5">
       <UiForm validation-route="audience.admin.languages.update" class="space-y-4" @submit="saveLanguage">
         <FormErrorSummary :errors="languageErrors" focus-on-error />
         <UiRegion class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

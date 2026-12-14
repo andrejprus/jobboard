@@ -27,7 +27,13 @@ final readonly class JobFormQuery
 {
     public function __construct(private ReferenceCatalog $catalog, private CompanyJobDefaults $companyDefaults) {}
 
-    public function options(Company $company, User $actor, string $locale, int $page, ?int $department, ?int $recruiter, bool $compactTaxonomy = false): array
+    public function adminOptions(int $company, User $actor, string $locale, int $page, ?int $department, ?int $recruiter, ?int $office): array
+    {
+        return $this->options(Company::query()->findOrFail($company), $actor, $locale, $page, $department, $recruiter,
+            compactTaxonomy: true, officePage: $page, office: $office);
+    }
+
+    public function options(Company $company, User $actor, string $locale, int $page, ?int $department, ?int $recruiter, bool $compactTaxonomy = false, ?int $officePage = null, ?int $office = null): array
     {
         $reference = [];
         foreach ([
@@ -63,17 +69,18 @@ final readonly class JobFormQuery
         $recruiterOptions = CompanyAccess::eligibleStaff($company, null, CompanyAccess::APPLICATIONS_MANAGE)->select('id', 'name');
         $departments = (clone $departmentOptions)->orderBy('name')->orderBy('id')->simplePaginate(50, page: $page);
         $recruiters = (clone $recruiterOptions)->orderBy('name')->orderBy('id')->simplePaginate(50, page: $page);
+        $defaults = $this->companyDefaults->read($company, $reference, $officePage, $office);
 
         return [
             'company' => $company->only(['id', 'name']),
-            ...$this->companyDefaults->read($company, $reference),
+            ...$defaults,
             'field_actions' => PlatformSetting::get('job_field_actions'),
             'can_create' => CompanyAccess::allows($actor, $company, CompanyAccess::JOBS_MANAGE),
             'can_manage_departments' => CompanyAccess::hasAbility($actor, $company, CompanyAccess::COMPANY_MANAGE),
             'references' => $reference,
             'departments' => $departments->items(),
             'recruiters' => $recruiters->items(),
-            'next_page' => $departments->hasMorePages() || $recruiters->hasMorePages() ? $page + 1 : null,
+            'next_page' => $departments->hasMorePages() || $recruiters->hasMorePages() || $defaults['more_offices'] ? $page + 1 : null,
             'selected_department' => $department === null ? null : $departmentOptions->find($department),
             'selected_recruiter' => $recruiter === null ? null : $recruiterOptions->find($recruiter),
             'career_levels' => $reference['experience_levels']->pluck('code')->all(),

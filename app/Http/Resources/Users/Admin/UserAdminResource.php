@@ -16,7 +16,7 @@ final class UserAdminResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $profile = json_decode($this->profile_data ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+        $profile = $this->resource->isSeeker() ? json_decode($this->profile_data ?? '{}', true, flags: JSON_THROW_ON_ERROR) : [];
         $parts = preg_split('/\s+/', trim($this->name), 2);
 
         return [
@@ -32,7 +32,7 @@ final class UserAdminResource extends JsonResource
             'admin_level' => $this->admin_level?->value,
             'status' => $this->accountStatus()->value,
             'country' => $profile['country'] ?? null,
-            'locale' => $profile['locale'] ?? null,
+            'locale' => $this->preferred_locale ?? $profile['locale'] ?? null,
             'created_at' => $this->created_at?->toISOString(),
             'last_activity_at' => $this->last_login_at?->toISOString(),
             'applications_count' => (int) $this->applications_count,

@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 final readonly class CreateAdminCompany
 {
-    public function __construct(private AuthorizeBusinessWrite $writes, private CreateCompany $create) {}
+    public function __construct(private AuthorizeBusinessWrite $writes, private CreateCompany $create, private SaveCompanyManagement $management) {}
 
     public function handle(User $actor, array $input): Company
     {
@@ -20,6 +20,7 @@ final readonly class CreateAdminCompany
                 throw ValidationException::withMessages(['owner_id' => __('validation.exists', ['attribute' => __('enums.cabinet.employer.label')])]);
             }
             $company = ($this->create)($owner, CompanyData::fromValidated($input));
+            $this->management->saveCollections($company, $input);
             $company->forceFill(['company_status' => CompanyStatus::Draft])->save();
 
             return $company;

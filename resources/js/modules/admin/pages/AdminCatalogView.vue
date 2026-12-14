@@ -1,5 +1,7 @@
 <script setup>
 import UiAlert from '@/components/feedback/UiAlert.vue';
+import AdminCatalogTabs from '../components/AdminCatalogTabs.vue';
+import { catalogTabs } from '../catalogTabs';
 import AdminCatalogEditor from '../components/AdminCatalogEditor.vue';
 import UiText from '@/components/ui/UiText.vue';
 import UiRegion from '@/components/layouts/UiRegion.vue';
@@ -9,7 +11,6 @@ import * as apiRoutes from '@/generated/apiRoutes';
 
 import UiForm from '@/components/forms/UiForm.vue';
 import CompanyQualityPanel from '../components/CompanyQualityPanel.vue';
-import { CompanyStatus } from '@/generated/enums';
 import FormSearchActions from '@/components/forms/FormSearchActions.vue';
 import { FormField, FormInput, FormSelect } from '@/components/forms';
 import UiModal from '@/components/overlays/UiModal.vue';
@@ -56,8 +57,17 @@ const selected = ref(null);
 const creating = ref(false);
 const notice = ref('');
 const editorKind = computed(() => props.page === 'verification' ? 'companies' : props.page);
-const canCreate = computed(() => auth.can('admin.users.roles')
+const tab = computed(() => catalogTabs[props.page]);
+const canCreate = computed(() => props.page === 'moderation' ? auth.can('admin.moderation') : auth.can('admin.users.roles')
     && ['users', 'candidates', 'companies', 'jobs'].includes(editorKind.value));
+
+async function refreshPage() {
+    await load();
+    if (meta.value?.last_page && pagination.page > meta.value.last_page) {
+        pagination.page = meta.value.last_page;
+        await load();
+    }
+}
 
 async function refreshRecords(action) {
     selected.value = null;
@@ -66,7 +76,7 @@ async function refreshRecords(action) {
     if (action === 'removed' && pagination.page > 1 && data.value?.length === 1) pagination.page--;
     if (action === 'created') pagination.page = 1;
     selectedIds.value = [];
-    await load();
+    await refreshPage();
 }
 
 const showCompanyQuality = ref(false);
@@ -94,8 +104,6 @@ const columns = computed(() => definition.value.detail
     ? [...definition.value.columns, { key: 'detail', labelKey: 'common.ui.details' }]
     : definition.value.columns);
 const statusOptions = computed(() => enumChoices(statusGroups[props.page], definition.value.statuses));
-const companyStatusOptions = computed(() => enumChoices('company_status', Object.values(CompanyStatus)));
-const roleOptions = computed(() => enumChoices('cabinet', definition.value.roles));
 const moderationOptions = computed(() => enumChoices('moderation_status', Object.values(ModerationStatus)));
 const rowLabel = (row) => row.name ?? row.title ?? row.id;
 
@@ -110,8 +118,15 @@ function displayValue(key, value) {
 
 const { data, meta, loading, error, errorState, load } = useAdminQuery((signal) => listCatalog(definition.value.list(), {
     params: Object.fromEntries(Object.entries({ ...applied.value, ...pagination, reference_id: referenceId.value }).filter(([, value]) => value !== '')),
-    signal,
+    signal, cache: false,
 }));
+
+function selectTab(id) {
+    notice.value = '';
+    cancelExportCount();
+    applied.value = { ...applied.value, [tab.value.field]: id === 'all' ? '' : id };
+    applyFilters();
+}
 
 function applyQuery({ search, filters }) {
     applied.value = { search: search ?? '', ...filters };
@@ -208,6 +223,7 @@ async function mediaError(failure) {
 }
 
 watch([() => props.page, referenceId], () => {
+    showCompanyQuality.value = false;
     pagination.sort = undefined;
     creating.value = false;
     notice.value = '';
@@ -251,31 +267,22 @@ watch([() => props.page, referenceId], () => {
     </UiModal>
     <UiText inherit v-else-if="exportError" role="alert" class="text-sm text-danger">{{ exportError }}</UiText>
 
+    <AdminCatalogTabs :config="tab" :statuses="definition.statuses" :meta="meta" :loading="loading"
+      :value="tab && applied[tab.field]" @select="selectTab">
     <UiDataTable v-model:selected-ids="selectedIds" :table-key="`admin.catalog.${page}`" layout="auto"
       :columns="columns" :rows="data ?? []" :caption="copy.pages[page].title" :loading="loading" :error="error" :error-state="errorState"
-      :query="definition.search || definition.statuses ? tableQuery : undefined" :selectable="canExport" :row-label="rowLabel"
+      :query="definition.search ? tableQuery : undefined" :selectable="canExport" :row-label="rowLabel"
       :page="meta?.current_page ?? 1" :page-size="meta?.per_page ?? 25" :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null" :sort="sort"
       @apply-query="applyQuery" @retry="load" @sort="applySort" @update:page="showPage">
-      <template v-if="definition.statuses" #primary-filter="{ filters, setFilter, disabled }">
-        <FormField icon="verification" :label="uiText('common.ui.status')">
+      <template v-if="definition.statuses && tab?.field !== 'status'" #primary-filter="{ filters, setFilter, disabled }">
+        <FormField icon="verification" name="status" :label="uiText(editorKind === 'companies' ? 'navigation.admin.verification' : 'common.ui.status')">
           <FormSearchActions>
             <FormSelect :model-value="filters.status" :options="statusOptions" :placeholder="uiText('common.ui.all-statuses')"
             :disabled="disabled" @update:model-value="setFilter('status', $event)" />
-            <template v-if="!definition.search" #actions>
-              <UiButton type="submit" icon="filters" :disabled="disabled">{{ uiText('common.ui.apply-filters') }}</UiButton>
-            </template>
           </FormSearchActions>
         </FormField>
       </template>
       <template #filters="{ filters, setFilter, disabled }">
-        <FormField icon="profile" v-if="definition.roles" :label="uiText('common.ui.role')">
-          <FormSelect :model-value="filters.role" :options="roleOptions" :placeholder="uiText('admin.ui.all-roles')"
-            :disabled="disabled" @update:model-value="setFilter('role', $event)" />
-        </FormField>
-        <FormField icon="companies" v-if="page === 'companies' || page === 'verification'" :label="uiText('company.management.companyStatus')">
-          <FormSelect :model-value="filters.company_status" :options="companyStatusOptions" :placeholder="uiText('common.ui.all-statuses')"
-            :disabled="disabled" @update:model-value="setFilter('company_status', $event)" />
-        </FormField>
         <FormField icon="security" v-if="page === 'jobs'" :label="uiText('navigation.admin.moderation')">
           <FormSelect :model-value="filters.moderation_status" :options="moderationOptions" :placeholder="uiText('admin.ui.all-decisions')"
             :disabled="disabled" @update:model-value="setFilter('moderation_status', $event)" />
@@ -288,7 +295,7 @@ watch([() => props.page, referenceId], () => {
         </UiButton>
       </template>
       <template v-for="column in definition.columns" :key="column.key" #[`cell-${column.key}`]="{ row, value }">
-        <CatalogIdentity v-if="page === 'users' && column.key === 'name'" :name="row.name"
+        <CatalogIdentity v-if="['users', 'candidates'].includes(page) && column.key === 'name'" :name="row.name"
           :avatar="row.avatar_url" :label="displayValue(column.key, value)" />
         <CatalogIdentity v-else-if="page === 'audit-log' && column.key === 'actor_id' && row.actor?.name"
           :name="row.actor.name" :avatar="row.actor.avatar_url" :detail="displayValue(column.key, value)" />
@@ -298,7 +305,8 @@ watch([() => props.page, referenceId], () => {
         <UiButton icon="view" type="button" variant="secondary" size="sm" :disabled="disabled" aria-haspopup="dialog" @click="selected = row">{{ uiText('common.ui.open') }}</UiButton>
       </template>
     </UiDataTable>
+    </AdminCatalogTabs>
 
-    <AdminRecordDetail v-if="selected" :key="`${page}-${selected.id}`" :path="definition.detail" :row="selected" @close="selected = null" @removed="refreshRecords('removed')" @updated="load" />
+    <AdminRecordDetail v-if="selected" :key="`${page}-${selected.id}`" :path="definition.detail" :row="selected" @close="selected = null" @removed="refreshRecords('removed')" @updated="refreshPage" />
   </UiRegion>
 </template>

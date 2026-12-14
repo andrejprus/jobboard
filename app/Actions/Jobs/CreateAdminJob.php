@@ -14,15 +14,19 @@ use Illuminate\Support\Str;
 
 final readonly class CreateAdminJob
 {
-    public function __construct(private AuthorizeBusinessWrite $writes) {}
+    public function __construct(private AuthorizeBusinessWrite $writes, private PersistJobForm $forms) {}
 
     public function handle(User $actor, array $input): JobListing
     {
-        return $this->writes->create($actor, 'admin.jobs', JobListing::class, $input, function () use ($input): JobListing {
+        return $this->writes->create($actor, 'admin.jobs', JobListing::class, $input, function () use ($actor, $input): JobListing {
             $company = Company::query()->lockForUpdate()->findOrFail($input['company_id']);
             $owner = $company->user()->lockForUpdate()->firstOrFail();
             ApiProblem::unless($owner->isEmployer() && ! $owner->isBlocked()
                 && in_array($company->company_status, [CompanyStatus::Active, CompanyStatus::Draft], true), 409, 'api_errors.conflict');
+
+            if (isset($input['form'])) {
+                return $this->forms->handle($company, $actor, null, $input['form'], legacyFields: Arr::only($input, 'salary_range'))[0];
+            }
 
             return $company->jobs()->create([
                 ...Arr::only($input, ['title', 'description', 'location', 'category_id', 'job_type_id', 'salary_range']),

@@ -1,4 +1,5 @@
 <script setup>
+import AdminCompanyReview from './AdminCompanyReview.vue';
 import AdminCatalogEditor from './AdminCatalogEditor.vue';
 import { deleteApprovedAccount, removeCatalogRecord } from '../api/catalogEditor';
 import * as apiRoutes from '@/generated/apiRoutes';
@@ -45,7 +46,7 @@ const catalog = catalogs[props.path.slice(1)];
 const isApplication = props.path === '/applications';
 const { data, loading, error: detailError, errorState: detailErrorState, load } = useAdminQuery((signal) => isApplication
     ? loadAdminApplication(props.row.id, { signal })
-    : loadAdminRecord(catalog.show(props.row.id), { signal }));
+    : loadAdminRecord(catalog.show(props.row.id), { signal, cache: false }));
 const record = computed(() => data.value ?? props.row);
 const title = computed(() => record.value.name ?? record.value.title ?? (isApplication ? record.value.job : null)
     ?? t('admin.record.identifier', undefined, { id: props.row.id }));
@@ -61,13 +62,15 @@ const removing = ref(false);
 const removalError = ref('');
 const kind = props.path.slice(1);
 const canEdit = computed(() => {
-    if (!auth.can('admin.users.roles') || !data.value || detailError.value) return false;
+    if (!data.value || detailError.value) return false;
+    if (kind === 'moderation') return auth.can('admin.moderation');
+    if (!auth.can('admin.users.roles')) return false;
     if (kind === 'users' || kind === 'candidates') {
-        return record.value.id !== auth.user?.id && record.value.role !== 'admin' && !record.value.account_deleted_at;
+        return record.value.id !== auth.user?.id && (record.value.role !== 'admin' || auth.can('admin.pii')) && !record.value.account_deleted_at;
     }
-    return kind === 'companies' || (kind === 'jobs' && record.value.status !== 'archived');
+    return (kind === 'companies' && record.value.company_status !== 'archived') || (kind === 'jobs' && record.value.status !== 'archived');
 });
-const canRemove = computed(() => canEdit.value && (kind === 'companies' || (kind === 'jobs' && record.value.status === 'draft')));
+const canRemove = computed(() => canEdit.value && (kind === 'moderation' || kind === 'companies' || (kind === 'jobs' && record.value.status === 'draft')));
 const pending = new AbortController();
 onScopeDispose(() => pending.abort());
 
@@ -334,6 +337,7 @@ onMounted(load);
         <p v-else class="mt-1 text-muted">{{ t('admin.ui.none-recorded') }}</p>
       </section>
 
+      <AdminCompanyReview v-if="record.company_status" :record="record" @saved="saved" />
       <UiForm validation-route="audience.admin.companies.update" v-if="record.company_status" class="grid gap-3 border-t border-subtle pt-4 sm:grid-cols-2" @submit="changeCompanyStatus">
         <FormField icon="companies" name="company_status" :label="t('company.management.companyStatus')" required>
           <FormSelect v-model="newCompanyStatus" :options="companyStatusChoices" :placeholder="t('candidate.search.select')" />

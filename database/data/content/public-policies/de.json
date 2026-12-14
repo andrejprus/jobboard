@@ -21,7 +21,7 @@
     "{appName} nutzt Cookies und Browserspeicher für den Betrieb der Website und für Ihre Einstellungen.",
     ["Sitzung und Sicherheit", "Das Sitzungscookie hält Sie angemeldet und ordnet Anfragen Ihrer Sitzung zu. XSRF-TOKEN schützt Formulare und Kontoänderungen vor gefälschten Anfragen. Sitzungscookies laufen nach den Einstellungen der Website ab. Wenn Sie sie blockieren, können Anmeldung und Formulare ausfallen."],
     ["Sprache und Darstellung", "Wenn die Sprachspeicherung aktiv ist, bleibt Ihre Sprache für spätere Besuche erhalten. Sonst bleibt sie im Sitzungsspeicher des aktuellen Tabs. Einige Kontotabellen speichern auf diesem Gerät auch ihre Darstellung. Unten können Sie die Sprachspeicherung einstellen. Das Cookie jobboard_locale_memory merkt sich bis zu einem Jahr, dass die Sprachspeicherung deaktiviert ist. Beim erneuten Aktivieren wird das Cookie gelöscht. Der Schlüssel jobboard-locale speichert den Sprachcode im Browser."],
-    ["Offline-Dateien und Browserdaten", "Bei verfügbarer Offline-Funktion kann der Browser öffentliche Stellenvorschauen und Anwendungsdateien speichern. In den Website-Einstellungen Ihres Browsers können Sie Cookies, Einstellungen und Offline-Dateien löschen. Dabei können Sie abgemeldet werden und lokale Einstellungen verlieren. Ihr {appName}-Konto bleibt bestehen."]
+    ["Browserdaten löschen", "In den Website-Einstellungen Ihres Browsers können Sie Cookies und gespeicherte Einstellungen löschen. Danach müssen Sie sich eventuell erneut anmelden und Ihre Einstellungen anpassen. Ihr Konto bei {appName} bleibt bestehen."]
   ],
   "accessibility": [
     "Erklärung zur Barrierefreiheit",

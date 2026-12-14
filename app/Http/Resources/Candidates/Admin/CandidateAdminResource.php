@@ -10,6 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * @mixin User
  *
+ * @property-read bool $has_admin_avatar
  * @property-read string|null $profile_category
  * @property-read bool|int|null $profile_hidden
  * @property-read string $profile_visibility
@@ -24,6 +25,7 @@ final class CandidateAdminResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'avatar_url' => $this->when($this->has_admin_avatar, fn () => route('audience.admin.candidates.avatar', ['candidate' => $this->id], false)),
             'category' => $this->profile_category,
             'status' => $this->isBlocked() ? 'blocked' : ($this->profile_hidden ? 'hidden' : 'active'),
             'visibility' => $this->profile_visibility,

@@ -36,6 +36,7 @@ const props = defineProps({
     evidence: { type: Array, default: () => [] },
     busy: Boolean,
     identity: Boolean,
+    namePrefix: { type: String, default: '' },
 });
 const emit = defineEmits(['image-ready']);
 const model = defineModel({ type: Object, default: () => ({}) });
@@ -149,8 +150,8 @@ function issue(field) {
 
 <template>
     <div class="grid gap-4 md:grid-cols-2">
-        <FormField v-for="field in shown" :key="field.key" :id="`candidate-${identity ? 'profile' : 'entry'}-${field.key}`"
-            :label="field.type === 'checkbox' ? undefined : (field.labelKey ? languageStore.text(field.labelKey) : field.label)" :name="field.key"
+        <FormField v-for="field in shown" :key="field.key" :id="`candidate-${namePrefix || (identity ? 'profile' : 'entry')}-${field.key}`"
+            :label="field.type === 'checkbox' ? undefined : (field.labelKey ? languageStore.text(field.labelKey) : field.label)" :name="namePrefix + field.key"
             :description="field.descriptionKey ? languageStore.text(field.descriptionKey, undefined, { domain: field.domain, limit: field.maxlength }) : field.description"
             :error="issue(field)" :required="field.required && !(field.type === 'language' && model.language && !model.language_code)" :disabled="busy"
             :action-appearance="field"

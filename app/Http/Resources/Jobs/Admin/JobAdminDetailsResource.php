@@ -15,6 +15,8 @@ final class JobAdminDetailsResource extends JsonResource
             ...(new JobAdminResource($this->resource))->resolve($request),
             'job_type_id' => $this->job_type_id,
             'description' => $this->description,
+            'form' => $this->whenNotNull($this->resource->getAttribute('editorForm')),
+            'skills' => $this->whenLoaded('skills', static fn ($skills) => $skills->map->only(['id', 'name'])),
             'description_document' => $this->whenLoaded('jobFormDetails', fn ($details) => $details->publicProjection($this->description)['description'] ?? null, null),
             'history' => $this->resource->getAttribute('adminHistory'),
         ];

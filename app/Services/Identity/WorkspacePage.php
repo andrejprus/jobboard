@@ -90,6 +90,9 @@ final readonly class WorkspacePage
         $title = $allowed ? $this->title($labels, $area, $path) : $labels['errors.workspaceUnavailable'];
         $links = [];
         foreach ($pages as $page) {
+            if ($area === 'admin' && $page === 'avatar-media') {
+                continue;
+            }
             $parameters = ['cabinet' => $area, 'path' => $page === 'dashboard' ? null : $page];
             if ($request->has('lang')) {
                 $parameters['lang'] = app()->getLocale();

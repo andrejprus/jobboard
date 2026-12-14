@@ -15,12 +15,20 @@ use Illuminate\Support\Collection;
 final class CompanyJobDefaults
 {
     /** @param array<string, Collection> $references */
-    public function read(Company $company, array $references): array
+    public function read(Company $company, array $references, ?int $officePage = null, ?int $office = null): array
     {
         $settings = $company->publicProfile()->value('settings') ?? [];
-        $offices = $company->offices()->where('is_active', true)
+        $query = $company->offices()->where('is_active', true)
             ->with(['country:id,code', 'city:id,name'])
-            ->orderByDesc('is_headquarters')->orderBy('name')->orderBy('id')->limit(100)->get();
+            ->orderByDesc('is_headquarters')->orderBy('name')->orderBy('id');
+        $page = (clone $query)->simplePaginate(100, page: $officePage ?? 1);
+        $offices = $page->getCollection();
+        if ($officePage === 1 && $office && ! $offices->contains('id', $office)) {
+            $current = $query->find($office);
+            if ($current) {
+                $offices->push($current);
+            }
+        }
         $selected = $offices->firstWhere('id', $settings['default_job_location'] ?? null);
         $employment = $references['employment_types']->firstWhere('registry_id', $settings['default_employment_type'] ?? null);
         $contract = $references['contract_types']->firstWhere('code', $settings['default_contract_type'] ?? null);
@@ -33,6 +41,7 @@ final class CompanyJobDefaults
 
         return [
             'company_offices' => $offices->map($this->office(...)),
+            'more_offices' => $officePage !== null && $page->hasMorePages(),
             'company_defaults' => array_filter([
                 'company_office_id' => $selected?->id,
                 'location' => $selected?->is_public ? $this->office($selected)['location'] : null,

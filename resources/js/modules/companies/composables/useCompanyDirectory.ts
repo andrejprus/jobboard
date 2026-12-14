@@ -11,6 +11,26 @@ import type { CompanyDirectorySelection } from '../components/public/directoryCr
 
 export type { CompanyDirectorySelection } from '../components/public/directoryCriteria';
 
+type DirectoryPage = {
+    data: PublicCompanyDirectoryResponse['data'];
+    meta: Pick<PublicCompanyDirectoryResponse['meta'], 'current_page' | 'last_page' | 'total'>;
+};
+
+function takeInitialPage(locale: string, page: number): DirectoryPage | undefined {
+    const node = document.getElementById('initial-companies');
+    if (!node) return;
+    node.remove();
+    try {
+        const payload = JSON.parse(node.textContent ?? '');
+        if (payload?.uri === location.pathname + location.search && payload.locale === locale
+            && payload.meta?.current_page === page && Number.isInteger(payload.meta.last_page) && Number.isInteger(payload.meta.total)
+            && Array.isArray(payload.data) && payload.data.every((row: DirectoryPage['data'][number]) =>
+                Number.isInteger(row?.id) && typeof row.name === 'string' && typeof row.slug === 'string')) {
+            return { data: payload.data, meta: payload.meta };
+        }
+    } catch { /* The regular directory request recovers from malformed initial data. */ }
+}
+
 export function useCompanyDirectory() {
     const route = useRoute();
     const router = useRouter();
@@ -18,13 +38,21 @@ export function useCompanyDirectory() {
     const filters = computed(() => fromQuery(route.query));
     const filtered = computed(() => Object.keys(toQuery(filters.value)).some((key) => key !== 'sort'));
     const page = computed(() => positiveInt(route.query.page) ?? 1);
-    const result = shallowRef<PublicCompanyDirectoryResponse>();
+    const result = shallowRef<DirectoryPage>();
     const loading = ref(true);
     const error = ref('');
     const fieldErrors = shallowRef<Record<string, string[]>>({});
     const revision = ref(0);
 
     watch([filters, page, () => language.current, revision], async ([selection, currentPage, , attempt], previous, onCleanup) => {
+        if (!previous.length) {
+            const initial = takeInitialPage(language.current, currentPage);
+            if (initial) {
+                result.value = initial;
+                loading.value = false;
+                return;
+            }
+        }
         const controller = new AbortController();
         const { signal } = controller;
         onCleanup(() => controller.abort());

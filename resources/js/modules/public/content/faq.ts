@@ -91,3 +91,8 @@ export function writeFaq(questions: FaqQuestion[]) {
         ]),
     };
 }
+
+export function isFaqComplete(value: unknown): boolean {
+    const rows = readFaq(value);
+    return rows === null || rows.every(({ question, answer }) => Boolean(question.trim() && answer.trim()));
+}

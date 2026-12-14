@@ -7,6 +7,7 @@ use App\Models\ContentManagement\EditorialPublication;
 use App\Models\ContentManagement\PlatformContentRevision;
 use App\Models\Localization\ManagedLocale;
 use App\Services\ContentManagement\PlatformContentRevisions;
+use App\Services\ContentManagement\RichTextDocument;
 use Database\Seeders\PublicPoliciesSeeder;
 use Database\Seeders\RegistrationTermsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -45,6 +46,31 @@ final class PublicPolicyPagesTest extends TestCase
             }
         }
         $this->get('/sitemaps/pages.xml')->assertOk()->assertSee('/privacy?lang=lt')->assertSee('/accessibility?lang=en');
+    }
+
+    public function test_only_previous_unedited_cookie_notices_are_replaced_once(): void
+    {
+        $this->seed(PublicPoliciesSeeder::class);
+        $revisions = app(PlatformContentRevisions::class);
+        $notice = $revisions->forLocale('cookies', 'en')->firstOrFail();
+        $document = json_decode($notice->body_document, true, flags: JSON_THROW_ON_ERROR);
+        $document['content'][5]['content'][0]['text'] = 'Offline files and clearing storage';
+        $document['content'][6]['content'][0]['text'] = "Where offline browsing is available, the browser may keep public vacancy previews and app files. Use your browser's site settings to clear cookies, preferences and offline files. Clearing this data can sign you out and reset local choices. It does not delete your {appName} account.";
+        $body = RichTextDocument::plain($document);
+        $encoded = json_encode($document, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        $formatted = json_encode(array_reverse($document, true), JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT);
+        $revisions->project('cookies', 'en', $notice->title, $body, $formatted, true);
+        $revisions->append(null, 'cookies', 'en', 2, TranslationStatus::Published, $notice->title, $body, $encoded);
+        $revisions->project('cookies', 'lt', 'Redakcija', 'Rankinis tekstas', null, true);
+        $revisions->append(null, 'cookies', 'lt', 2, TranslationStatus::Published, 'Redakcija', 'Rankinis tekstas', null);
+
+        $migration = require database_path('migrations/2026_12_31_000003_refresh_system_cookie_notices.php');
+        $migration->up();
+        $migration->up();
+        $this->assertSame(3, $revisions->forLocale('cookies', 'en')->count());
+        $this->assertSame(2, $revisions->forLocale('cookies', 'lt')->count());
+        $this->getJson('/api/v1/public/content/cookies?locale=en')->assertOk()->assertSee('Clearing browser data')->assertDontSee('offline');
+        $this->getJson('/api/v1/public/content/cookies?locale=lt')->assertOk()->assertJsonPath('data.body', 'Rankinis tekstas');
     }
 
     public function test_previous_system_policy_is_upgraded_in_place_and_editorial_text_is_preserved(): void

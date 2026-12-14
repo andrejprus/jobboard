@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'before' => 'Before',
+    'after' => 'After',
+    'all_sections' => 'All SEO sections',
+    'all_checks' => 'All checks',
     'title' => 'SEO management',
     'description' => 'Manage search metadata, landing pages and redirects from the same workspace.',
     'saved' => 'SEO changes saved.',

@@ -33,11 +33,12 @@ test('the administrator opens a fresh application record through the catalog mod
 
     const main = page.getByRole('main');
     await expect(main.getByRole('heading', { name: 'Applications', level: 1 })).toBeVisible();
-    await expect(main.getByRole('combobox', { name: 'Status' })).toBeVisible();
-    await main.getByRole('combobox', { name: 'Status' }).selectOption('pending');
+    const pending = main.getByRole('tab', { name: /^Pending\b/ });
+    await expect(pending).toBeVisible();
     const filtered = page.waitForResponse((response) =>
         new URL(response.url()).pathname === '/api/v1/admin/applications' && new URL(response.url()).searchParams.get('status') === 'pending');
-    await main.getByRole('button', { name: 'Apply filters' }).click();
+    await pending.click();
+    await expect(pending).toHaveAttribute('aria-selected', 'true');
     expect((await filtered).status()).toBe(200);
     const details = page.waitForResponse((response) =>
         response.request().method() === 'GET' && new URL(response.url()).pathname === `/api/v1/admin/applications/${application.id}`);

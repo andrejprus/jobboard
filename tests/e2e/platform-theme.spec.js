@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { horizontalOverflow, signIn } from './helpers';
+import { expectPageReadyForContrast, horizontalOverflow, signIn } from './helpers';
 
 const publishedPrimary = (page) => page.locator('html').evaluate((element) =>
     getComputedStyle(element).getPropertyValue('--ui-color-primary').trim().toUpperCase());
@@ -354,6 +354,7 @@ for (const sample of ['search', 'components']) {
         } else {
             await expect(draft.getByTestId('theme-preview-search')).toBeVisible();
         }
+        await expectPageReadyForContrast(page);
         const axe = new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
         if (browserName === 'firefox') axe.setLegacyMode();
         const audit = await axe.analyze();

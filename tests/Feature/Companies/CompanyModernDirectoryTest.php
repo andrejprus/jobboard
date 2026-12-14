@@ -24,6 +24,24 @@ final class CompanyModernDirectoryTest extends TestCase
 
     private const API = '/api/v1/public/companies';
 
+    public function test_company_images_have_a_separate_budget_and_keep_session_visibility(): void
+    {
+        Storage::fake('local');
+        $company = Company::factory()->create();
+        $file = '48cc6604-8408-4cd7-80e9-30daf436bc7a.webp';
+        $url = '/api/v1/public/company-media/'.$company->id.'/'.$file;
+        $company->update(['logo' => $url]);
+        $this->profile($company, ['profile_visibility' => CompanyProfileVisibility::AuthenticatedUsers, 'media' => [$file => 'logo']]);
+        Storage::disk('local')->put('company-media/'.$company->id.'/'.$file, file_get_contents(public_path('maps/vilnius.webp')));
+        $this->get($url)->assertNotFound();
+        $this->actingAs($this->employer());
+        config(['api.rate_limits.authenticated_per_minute' => 1, 'api.rate_limits.public_media_per_minute' => 2]);
+        $this->get($url)->assertOk();
+        $this->get($url)->assertTooManyRequests();
+        $this->getJson(self::API)->assertOk()->assertJsonFragment(['id' => $company->id, 'slug' => $company->slug]);
+        $this->getJson(self::API)->assertTooManyRequests();
+    }
+
     public function test_private_accounts_are_hidden_across_html_legacy_api_directory_and_media(): void
     {
         Storage::fake('local');

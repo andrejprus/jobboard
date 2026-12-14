@@ -39,7 +39,7 @@ watch(() => route.fullPath, async () => {
         document.getElementById('main')?.focus();
     }
 });
-const breadcrumbs = computed(() => workspaceBreadcrumbs(route, { sections: sections.value }, language.text));
+const breadcrumbs = computed(() => workspaceBreadcrumbs(route, { sections: sections.value, navSections }, language.text));
 </script>
 
 <template>

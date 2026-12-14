@@ -50,7 +50,7 @@ class CleanCodeTest(unittest.TestCase):
             }).encode(),
             'public_html/build/manifest.json': b'{"app":{"file":"assets/new.js"}}',
             'public_html/build/assets/new.js': b'new bundle',
-            'public_html/pwa/offline.js': b'new offline script',
+            'public_html/pwa/recovery.css': b'new recovery styles',
             'jobboard/lang/en.json': b'{}',
             'jobboard/database/data/catalog.json': b'[]',
             'jobboard/database/migrations/Example.php': b'migration',

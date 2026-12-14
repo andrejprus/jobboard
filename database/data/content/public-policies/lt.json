@@ -21,7 +21,7 @@
     "{appName} naudoja slapukus ir naršyklės saugyklą svetainei veikti bei jūsų pasirinkimams išsaugoti.",
     ["Sesijos ir saugumo slapukai", "Sesijos slapukas leidžia likti prisijungus ir susieja užklausas su sesija. XSRF-TOKEN saugo formas ir paskyros pakeitimus nuo suklastotų užklausų. Sesijos slapukai baigia galioti pagal svetainės sesijų nustatymus. Užblokavus juos gali nepavykti prisijungti arba pateikti formos."],
     ["Kalba ir sąsajos nustatymai", "Įjungus kalbos atmintį, naršyklė išsaugo kalbą vėlesniems apsilankymams. Išjungus šį nustatymą, kalba lieka tik dabartinės kortelės sesijos saugykloje. Kai kurios paskyros lentelės šiame įrenginyje taip pat įsimena išdėstymą. Žemiau valdomas kalbos išsaugojimas. Slapukas jobboard_locale_memory iki vienų metų įsimena, kad kalbos saugojimas išjungtas. Vėl įjungus saugojimą jis pašalinamas. Raktu jobboard-locale naršyklėje saugomas kalbos kodas."],
-    ["Failai darbui neprisijungus ir jų šalinimas", "Jeigu galima naršyti neprisijungus, naršyklėje gali likti viešų skelbimų peržiūrų ir svetainės failų. Išvalykite juos, slapukus ir pasirinkimus naršyklės svetainės nustatymuose. Dėl to gali tekti prisijungti iš naujo ir atkurti pasirinkimus. Jūsų {appName} paskyra išlieka."]
+    ["Naršyklės duomenų išvalymas", "Naršyklės svetainės nustatymuose galite išvalyti slapukus ir išsaugotas nuostatas. Gali tekti iš naujo prisijungti ir pasirinkti nuostatas. Jūsų paskyra portale „{appName}“ išliks."]
   ],
   "accessibility": [
     "Prieinamumo pareiškimas",

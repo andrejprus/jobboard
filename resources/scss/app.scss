@@ -29,10 +29,13 @@
 @use 'layouts/registration';
 @use 'layouts/policy';
 @use 'layouts/support';
+@use 'layouts/admin-settings';
+@use 'layouts/home-audiences';
+@use 'components/editors';
 @use 'base/hover';
 
 @layer components {
-  @include meta.load-css('../pwa/offline');
+  @include meta.load-css('../pwa/recovery');
 }
 
 @layer base {

@@ -277,6 +277,7 @@ return [
         'offers_approve' => ['label' => 'Tööpakkumised · Kinnitamine'],
     ],
     'company_review_action' => [
+        'review' => ['label' => 'Muuda kinnitust'],
         'verify' => ['label' => 'Kinnita'],
         'reject' => ['label' => 'Lükka tagasi'],
         'request_documents' => ['label' => 'Taotle dokumente'],

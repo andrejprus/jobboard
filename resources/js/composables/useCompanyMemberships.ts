@@ -9,12 +9,14 @@ export function useCompanyMemberships() {
     const auth = useAuthStore();
     const companies = ref<Memberships['data']>([]);
     const defaultCompanyId = ref<Memberships['default_company_id']>(null);
+    const loading = ref(false);
     let pending: AbortController | undefined;
 
     async function refresh() {
         pending?.abort();
         companies.value = [];
         defaultCompanyId.value = null;
+        loading.value = auth.isEmployer;
         if (!auth.isEmployer) return;
 
         const request = new AbortController();
@@ -28,6 +30,8 @@ export function useCompanyMemberships() {
             defaultCompanyId.value = response.default_company_id;
         } catch {
             // Company actions are available once membership has been confirmed.
+        } finally {
+            if (request === pending) loading.value = false;
         }
     }
 
@@ -38,5 +42,5 @@ export function useCompanyMemberships() {
         window.removeEventListener(updated, refresh);
     });
 
-    return { companies, defaultCompanyId };
+    return { companies, defaultCompanyId, loading };
 }

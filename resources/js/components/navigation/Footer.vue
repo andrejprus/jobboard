@@ -9,7 +9,7 @@ import UiContainer from '@/components/ui/UiContainer.vue';
 import UiHeading from '@/components/ui/UiHeading.vue';
 import UiIcon from '@/components/icons/UiIcon.vue';
 import UiButton from '@/components/ui/UiButton.vue';
-import { installPrompt, installPwa, pwaReady } from '@/composables/pwa';
+import { installPrompt, installPwa } from '@/composables/pwa';
 import NavigationLink from './NavigationLink.vue';
 import LanguageSelect from './LanguageSelect.vue';
 
@@ -86,7 +86,6 @@ function currentValue(destination) {
           <span class="min-w-0 wrap-anywhere">{{ changelogLink.label }}</span>
         </UiButton>
         <LanguageSelect footer />
-        <UiButton v-if="pwaReady" href="/pwa/jobs" icon="archive" variant="ghost" size="sm">{{ t('components.pwa.snapshot') }}</UiButton>
         <UiButton icon="download" v-if="installPrompt" variant="secondary" size="sm" @click="installPwa">{{ t('components.pwa.install') }}</UiButton>
       </div>
       <p class="footer-copyright min-w-0 text-meta text-secondary wrap-anywhere">

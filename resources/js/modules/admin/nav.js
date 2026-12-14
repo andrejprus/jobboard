@@ -64,7 +64,7 @@ export const navSections = [
         icon: 'layout',
         labelKey: 'navigation.admin.section.platform',
         items: [
-            { id: 'avatar-media', icon: 'photo-album', labelKey: 'admin.avatar-media.title', to: pagePath('admin.avatar-media'), status: 'ready', ability: 'admin.avatar-media' },
+            { id: 'avatar-media', hidden: true, icon: 'photo-album', labelKey: 'admin.avatar-media.title', to: pagePath('admin.avatar-media'), status: 'ready', ability: 'admin.avatar-media' },
             { id: 'seo', icon: 'search', labelKey: 'navigation.admin.seo', to: pagePath('admin.seo'), status: 'ready', ability: 'admin.seo' },
             { id: 'backup', icon: 'backup', labelKey: 'navigation.admin.backup', to: pagePath('admin.backup'), status: 'ready', ability: 'admin.technical' },
             { id: 'settings', ...workspaceLinks.admin.profile, status: 'ready' },

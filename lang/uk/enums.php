@@ -277,6 +277,7 @@ return [
         'offers_approve' => ['label' => 'Пропозиції роботи · Схвалення'],
     ],
     'company_review_action' => [
+        'review' => ['label' => 'Змінити перевірку'],
         'verify' => ['label' => 'Верифікувати'],
         'reject' => ['label' => 'Відхилити'],
         'request_documents' => ['label' => 'Запросити документи'],

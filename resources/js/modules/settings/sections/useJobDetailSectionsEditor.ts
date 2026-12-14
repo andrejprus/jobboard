@@ -18,7 +18,9 @@ export function useJobDetailSectionsEditor() {
     const error = ref('');
     const errors = ref<Record<string, string[]>>({});
     const loaded = computed(() => baseline.value !== undefined);
-    const changed = computed(() => JSON.stringify(sections.value) !== JSON.stringify(baseline.value?.sections));
+    const changed = computed(() => loaded.value && JSON.stringify(sections.value) !== JSON.stringify(baseline.value?.sections));
+    const atDefaults = computed(() => sections.value.length === defaultSections.length
+        && sections.value.every((section, index) => section.visible && section.key === defaultSections[index]));
 
     function show(layout: JobDetailSectionLayout) {
         baseline.value = layout;
@@ -66,6 +68,18 @@ export function useJobDetailSectionsEditor() {
         }
     }
 
+    function clearMessages() {
+        published.value = false;
+        errors.value = {};
+        if (!conflict.value) error.value = '';
+    }
+
+    function undo() {
+        if (saving.value || !baseline.value) return;
+        sections.value = baseline.value.sections.map(entry => ({ ...entry }));
+        clearMessages();
+    }
+
     function move(index: number, offset: -1 | 1) {
         const target = index + offset;
         const current = sections.value[index];
@@ -73,24 +87,24 @@ export function useJobDetailSectionsEditor() {
         if (saving.value || !current || !neighbor) return;
         sections.value[index] = neighbor;
         sections.value[target] = current;
-        published.value = false;
+        clearMessages();
     }
 
     function toggle(index: number, visible: boolean) {
         const section = sections.value[index];
         if (saving.value || !section) return;
         section.visible = visible;
-        published.value = false;
+        clearMessages();
     }
 
     function restore() {
         if (saving.value) return;
         sections.value = defaultSections.map((key) => ({ key, visible: true }));
-        published.value = false;
+        clearMessages();
     }
 
     onMounted(load);
     onScopeDispose(() => scope.abort());
 
-    return { sections, loaded, loading, saving, published, conflict, changed, error, errors, load, publish, move, toggle, restore };
+    return { sections, loaded, loading, saving, published, conflict, changed, error, errors, load, publish, move, toggle, restore, atDefaults, undo };
 }

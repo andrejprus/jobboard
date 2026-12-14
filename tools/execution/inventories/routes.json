@@ -2105,6 +2105,21 @@
       ]
     },
     {
+      "uri": "api/v1/admin/candidates/{candidate}/avatar",
+      "method": "GET|HEAD",
+      "name": "audience.admin.candidates.avatar",
+      "action": "App\\Http\\Controllers\\Candidates\\Admin\\CandidateController@avatar",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.candidates"
+      ]
+    },
+    {
       "uri": "api/v1/admin/candidates/{candidate}/contacts",
       "method": "POST",
       "name": "audience.admin.candidates.contacts",
@@ -2242,6 +2257,22 @@
         "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.companies",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.pii"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/companies/{company}/review",
+      "method": "DELETE",
+      "name": "audience.admin.companies.review.destroy",
+      "action": "App\\Http\\Controllers\\Companies\\Admin\\CompanyController@destroyReview",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.companies",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users.roles"
       ]
     },
     {
@@ -2617,6 +2648,22 @@
       ]
     },
     {
+      "uri": "api/v1/admin/jobs/form-options",
+      "method": "GET|HEAD",
+      "name": "audience.admin.jobs.form-options",
+      "action": "App\\Http\\Controllers\\Jobs\\Admin\\JobController@options",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.jobs",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users.roles"
+      ]
+    },
+    {
       "uri": "api/v1/admin/jobs/{job}",
       "method": "DELETE",
       "name": "audience.admin.jobs.destroy",
@@ -2724,6 +2771,36 @@
       ]
     },
     {
+      "uri": "api/v1/admin/moderation",
+      "method": "POST",
+      "name": "audience.admin.moderation.store",
+      "action": "App\\Http\\Controllers\\Moderation\\Admin\\ModerationController@store",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.moderation"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/moderation/{report}",
+      "method": "DELETE",
+      "name": "audience.admin.moderation.destroy",
+      "action": "App\\Http\\Controllers\\Moderation\\Admin\\ModerationController@destroy",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.moderation"
+      ]
+    },
+    {
       "uri": "api/v1/admin/moderation/{report}",
       "method": "GET|HEAD",
       "name": "audience.admin.moderation.show",
@@ -2743,6 +2820,21 @@
       "method": "PATCH",
       "name": "audience.admin.moderation.update",
       "action": "App\\Http\\Controllers\\Moderation\\Admin\\ModerationController@update",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.moderation"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/moderation/{report}",
+      "method": "PUT",
+      "name": "audience.admin.moderation.replace",
+      "action": "App\\Http\\Controllers\\Moderation\\Admin\\ModerationController@replace",
       "middleware": [
         "api",
         "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
@@ -4208,6 +4300,23 @@
         "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.users",
         "Illuminate\\Auth\\Middleware\\Authorize:admin.users.roles"
+      ]
+    },
+    {
+      "uri": "api/v1/admin/users/{user}/profile",
+      "method": "POST",
+      "name": "audience.admin.users.profile",
+      "action": "App\\Http\\Controllers\\Users\\Admin\\UserController@profile",
+      "middleware": [
+        "api",
+        "Illuminate\\Auth\\Middleware\\Authenticate:sanctum",
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1",
+        "App\\Http\\Middleware\\Identity\\EnsureAccountIsActive",
+        "App\\Http\\Middleware\\Identity\\RequireApiAbility",
+        "App\\Http\\Middleware\\Identity\\EnsureUserHasRole:admin",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.users.roles",
+        "Illuminate\\Auth\\Middleware\\Authorize:admin.pii"
       ]
     },
     {
@@ -7870,7 +7979,7 @@
       "action": "App\\Http\\Controllers\\Companies\\Public\\CompanyMediaController",
       "middleware": [
         "api",
-        "Illuminate\\Routing\\Middleware\\ThrottleRequests:api-v1"
+        "Illuminate\\Routing\\Middleware\\ThrottleRequests:public-media"
       ]
     },
     {
@@ -8406,29 +8515,6 @@
       "action": "App\\Http\\Controllers\\ContentManagement\\PublicSite\\AndroidDownloadController",
       "middleware": [
         "web"
-      ]
-    },
-    {
-      "uri": "pwa/jobs",
-      "method": "GET|HEAD",
-      "name": "web.pwa.jobs",
-      "action": "App\\Http\\Controllers\\Jobs\\Web\\OfflineJobPageController",
-      "middleware": [
-        "web",
-        "App\\Http\\Middleware\\Localization\\UseManagedLanguage",
-        "App\\Http\\Middleware\\Seo\\ApplySeoRedirect",
-        "Illuminate\\Routing\\Middleware\\ThrottleRequests:60,1"
-      ]
-    },
-    {
-      "uri": "pwa/offline",
-      "method": "GET|HEAD",
-      "name": "web.pwa.offline",
-      "action": "App\\Http\\Controllers\\Jobs\\Web\\OfflineJobPageController",
-      "middleware": [
-        "web",
-        "App\\Http\\Middleware\\Localization\\UseManagedLanguage",
-        "App\\Http\\Middleware\\Seo\\ApplySeoRedirect"
       ]
     },
     {

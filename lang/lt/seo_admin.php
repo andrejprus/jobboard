@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'before' => 'Prieš',
+    'after' => 'Po',
+    'all_sections' => 'Visi SEO skyriai',
+    'all_checks' => 'Visos patikros',
     'title' => 'SEO valdymas',
     'description' => 'Vienoje darbo srityje valdykite paieškos metaduomenis, nukreipimo puslapius ir peradresavimus.',
     'saved' => 'SEO pakeitimai išsaugoti.',

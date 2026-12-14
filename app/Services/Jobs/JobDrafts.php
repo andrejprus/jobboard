@@ -165,6 +165,13 @@ final readonly class JobDrafts
         ], JSON_THROW_ON_ERROR));
     }
 
+    public static function editableFields(JobListing $job): array
+    {
+        $allowed = JobFormValidation::draftRules()['form']->getChildRules();
+
+        return Arr::only(self::fromJob($job), array_keys($allowed));
+    }
+
     public static function fromJob(JobListing $job): array
     {
         $form = JobFormDetails::forJob($job)->data ?? [];

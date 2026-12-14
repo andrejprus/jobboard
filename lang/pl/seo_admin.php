@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'before' => 'Przed',
+    'after' => 'Po',
+    'all_sections' => 'Wszystkie sekcje SEO',
+    'all_checks' => 'Wszystkie kontrole',
     'title' => 'Zarządzanie SEO',
     'description' => 'Zarządzaj metadanymi wyszukiwania, stronami docelowymi i przekierowaniami w jednym miejscu.',
     'saved' => 'Zapisano zmiany SEO.',

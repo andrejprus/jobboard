@@ -21,7 +21,7 @@
     "{appName} izmanto sīkdatnes un pārlūka krātuvi vietnes darbībai un jūsu izvēļu saglabāšanai.",
     ["Sesijas un drošības sīkdatnes", "Sesijas sīkdatne ļauj palikt pierakstītam un sasaista pieprasījumus ar sesiju. XSRF-TOKEN aizsargā veidlapas un konta izmaiņas pret viltotiem pieprasījumiem. Sesijas sīkdatņu termiņš atkarīgs no vietnes iestatījumiem. Bloķēšana var liegt pierakstīties vai nosūtīt veidlapu."],
     ["Valoda un saskarne", "Ja valodas saglabāšana ir ieslēgta, pārlūks to atceras nākamajiem apmeklējumiem. Pretējā gadījumā valoda paliek pašreizējās cilnes sesijas krātuvē. Dažas konta tabulas ierīcē saglabā arī izkārtojumu. Zemāk varat mainīt valodas saglabāšanu. Sīkdatne jobboard_locale_memory līdz vienam gadam saglabā izvēli neatcerēties valodu. Ieslēdzot valodas saglabāšanu, sīkdatni noņem. Atslēga jobboard-locale glabā valodas kodu pārlūkā."],
-    ["Bezsaistes faili un tīrīšana", "Ja pieejama bezsaiste, pārlūks var glabāt publiskus vakanču priekšskatījumus un lietotnes failus. Sīkdatnes, izvēles un bezsaistes failus var dzēst pārlūka iestatījumos. Iespējams, vajadzēs pierakstīties vēlreiz un atjaunot vietējās izvēles. {appName} konts tiek saglabāts."]
+    ["Pārlūka datu dzēšana", "Pārlūka vietnes iestatījumos varat dzēst sīkdatnes un saglabātās izvēles. Iespējams, būs jāpiesakās vēlreiz un jāatjauno iestatījumi. Jūsu konts portālā {appName} tiks saglabāts."]
   ],
   "accessibility": [
     "Piekļūstamības paziņojums",

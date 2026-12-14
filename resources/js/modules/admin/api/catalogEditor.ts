@@ -8,6 +8,10 @@ const accounts = {
 };
 export const editorRoutes = {
     users: accounts, candidates: accounts,
+    moderation: {
+        store: routes.audienceAdminModerationStore, replace: routes.audienceAdminModerationReplace,
+        destroy: routes.audienceAdminModerationDestroy,
+    },
     companies: {
         store: routes.audienceAdminCompaniesStore, replace: routes.audienceAdminCompaniesReplace,
         destroy: routes.audienceAdminCompaniesDestroy,
@@ -24,8 +28,12 @@ export function saveCatalogRecord(kind: keyof typeof editorRoutes, id: number | 
     return id ? adminApi.put(route.replace(id), fields, options) : adminApi.post(route.store(), fields, options);
 }
 
-export function removeCatalogRecord(kind: 'companies' | 'jobs', id: number, signal: AbortSignal) {
+export function removeCatalogRecord(kind: 'companies' | 'jobs' | 'moderation', id: number, signal: AbortSignal) {
     return adminApi.delete(editorRoutes[kind].destroy(id), { signal });
+}
+
+export function removeCompanyReview(id: number, signal: AbortSignal) {
+    return adminApi.delete(routes.audienceAdminCompaniesReviewDestroy(id), { signal });
 }
 
 export function deleteApprovedAccount(id: number, data: { privacy_request_id: number; justification: string }) {

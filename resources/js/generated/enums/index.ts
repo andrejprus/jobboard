@@ -295,6 +295,7 @@ export const CompanyProfileVisibility = {
 export type CompanyProfileVisibility = (typeof CompanyProfileVisibility)[keyof typeof CompanyProfileVisibility];
 
 export const CompanyReviewAction = {
+    Review: "review",
     Verify: "verify",
     Reject: "reject",
     RequestDocuments: "request_documents",

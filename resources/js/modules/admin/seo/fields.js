@@ -40,3 +40,14 @@ export const metadataText = [
     'title', 'description', 'og_title', 'og_description', 'robots', 'canonical_path', 'og_image_path',
     'twitter_title', 'twitter_description', 'twitter_image',
 ];
+
+export const sectionIcons = {
+    dashboard: 'dashboard', settings: 'settings', templates: 'layout', metadata: 'document',
+    landings: 'website', redirects: 'forward', revisions: 'history', audit: 'verification', indexing: 'search',
+};
+
+// Keep the filter aligned with SeoAuditResult::CHECKS, including checks with no recent findings.
+export const auditChecks = [
+    'http', 'missing_title', 'missing_description', 'duplicate_metadata', 'html', 'canonical', 'open_graph',
+    'alt', 'structured_data', 'job_posting', 'hreflang', 'broken_link', 'expired_job', 'redirect', 'sitemap', 'empty_landing',
+];

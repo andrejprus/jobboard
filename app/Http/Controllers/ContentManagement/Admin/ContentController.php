@@ -4,8 +4,8 @@ namespace App\Http\Controllers\ContentManagement\Admin;
 
 use App\Actions\ContentManagement\SavePlatformContent;
 use App\Http\Requests\ContentManagement\SavePlatformContentRequest;
+use App\Http\Requests\ContentManagement\SearchPlatformContentRequest;
 use App\Http\Requests\ContentManagement\ShowPlatformContentRequest;
-use App\Http\Requests\Support\PageRequest;
 use App\Http\Resources\ContentManagement\PlatformContentResource;
 use App\Http\Resources\ContentManagement\PublishedPlatformContentResource;
 use App\Http\Resources\Support\CompactPageCollection;
@@ -14,9 +14,9 @@ use Illuminate\Http\JsonResponse;
 
 final class ContentController
 {
-    public function index(PageRequest $request, PlatformContent $content): CompactPageCollection
+    public function index(SearchPlatformContentRequest $request, PlatformContent $content): CompactPageCollection
     {
-        return new CompactPageCollection($content->paginate($request->pageNumber()), PlatformContentResource::class);
+        return new CompactPageCollection($content->paginate($request->pageNumber(), $request->validated()), PlatformContentResource::class);
     }
 
     public function update(SavePlatformContentRequest $request, string $slug, string $locale, SavePlatformContent $content): PlatformContentResource

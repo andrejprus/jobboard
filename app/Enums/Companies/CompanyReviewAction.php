@@ -4,6 +4,7 @@ namespace App\Enums\Companies;
 
 enum CompanyReviewAction: string
 {
+    case Review = 'review';
     case Verify = 'verify';
     case Reject = 'reject';
     case RequestDocuments = 'request_documents';
@@ -21,7 +22,7 @@ enum CompanyReviewAction: string
             self::Verify => CompanyVerificationStatus::Verified,
             self::Reject => CompanyVerificationStatus::Rejected,
             self::RequestDocuments => CompanyVerificationStatus::DocumentsRequested,
-            self::Restrict, self::Restore => null,
+            self::Restrict, self::Restore, self::Review => null,
         };
     }
 }

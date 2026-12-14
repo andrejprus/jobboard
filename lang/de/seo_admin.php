@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'before' => 'Vorher',
+    'after' => 'Nachher',
+    'all_sections' => 'Alle SEO-Bereiche',
+    'all_checks' => 'Alle Prüfungen',
     'title' => 'SEO-Verwaltung',
     'description' => 'Verwalten Sie Suchmetadaten, Zielseiten und Weiterleitungen zentral.',
     'saved' => 'SEO-Änderungen gespeichert.',

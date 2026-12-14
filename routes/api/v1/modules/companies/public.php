@@ -12,7 +12,8 @@ Route::get('companies', [CompanyController::class, 'publicIndex'])->name('compan
 Route::get('companies/{slug}', [CompanyController::class, 'publicShow'])->name('companies.show');
 
 Route::get('company-media/{company}/{file}', CompanyMediaController::class)
-    ->whereNumber('company')->where('file', CompanyMedia::FILE_PATTERN)->name('company-media.show');
+    ->whereNumber('company')->where('file', CompanyMedia::FILE_PATTERN)
+    ->withoutMiddleware('throttle:api-v1')->middleware('throttle:public-media')->name('company-media.show');
 
 Route::get('companies/{company}/documents/{document}', [CompanyDocumentsController::class, 'download'])
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)->middleware('web')

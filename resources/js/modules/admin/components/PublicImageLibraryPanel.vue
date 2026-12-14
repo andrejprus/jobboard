@@ -173,7 +173,7 @@ onMounted(load);
                 </UiButton>
             </UiForm>
         </UiModal>
-        <UiModal :open="editing !== null" :title="t('common.ui.edit')" :busy="busy" @close="editing = null">
+        <UiModal scrollable editor-icon="photo-album" :open="editing !== null" :title="t('common.ui.edit')" :busy="busy" @close="editing = null">
             <UiForm validation-route="audience.admin.avatar-media.images.update" class="space-y-4" @submit="saveMetadata">
                 <UiAlert v-if="error" variant="danger" :message="error" announce />
                 <FormField name="name" icon="edit" :label="t('common.recordName')" required><FormInput v-model="name" maxlength="150" required /></FormField>

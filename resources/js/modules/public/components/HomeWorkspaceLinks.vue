@@ -30,10 +30,12 @@ const panels = computed(() => [
 </script>
 
 <template>
-    <div class="grid gap-4 md:grid-cols-2">
-        <UiCard v-for="panel in panels" :key="panel.id" variant="surface" class="flex flex-col items-start gap-3 p-5" :aria-labelledby="panel.id">
-            <UiIcon :name="panel.icon" size="primary" class="text-info" />
-            <UiHeading :id="panel.id" as="h2" tabindex="-1" class="scroll-mt-24">{{ t(panel.title) }}</UiHeading>
+    <div class="home-pair">
+        <UiCard v-for="panel in panels" :key="panel.id" variant="surface" class="home-audience" :aria-labelledby="panel.id">
+            <UiHeading :id="panel.id" as="h2" tabindex="-1" class="home-audience-heading scroll-mt-24">
+                <span class="home-audience-icon"><UiIcon :name="panel.icon" size="category" /></span>
+                {{ t(panel.title) }}
+            </UiHeading>
             <p class="text-secondary">{{ t(panel.text) }}</p>
             <UiButton :icon="panel.action.icon" :to="{ name: panel.action.route }" variant="secondary" class="mt-auto">
                 {{ t(panel.action.label) }}

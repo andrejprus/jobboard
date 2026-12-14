@@ -10,7 +10,7 @@ use Illuminate\Validation\Validator;
 use SanderMuller\FluentValidation\FluentRule;
 use SanderMuller\FluentValidation\HasFluentRules;
 
-final class UpdateReportRequest extends FormRequest
+class UpdateReportRequest extends FormRequest
 {
     use HasFluentRules;
 

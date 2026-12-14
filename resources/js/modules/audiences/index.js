@@ -58,7 +58,7 @@ export function visibleNav(sections, { can, dev = import.meta.env.DEV } = {}) {
         .map((section) => ({
             ...section,
             items: section.items
-                .filter((item) => (item.status !== 'planned' || dev) && (!item.ability || !can || can(item.ability)))
+                .filter((item) => !item.hidden && (item.status !== 'planned' || dev) && (!item.ability || !can || can(item.ability)))
                 .map((item) => ({ ...item, soon: item.status === 'planned' })),
         }))
         .filter((section) => section.items.length > 0);

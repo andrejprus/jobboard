@@ -1087,6 +1087,24 @@
     "schema": null
   },
   {
+    "uri": "/api/v1/admin/candidates/{candidate}/avatar",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.admin.candidates.avatar",
+    "module": "candidates",
+    "handler": "App\\Http\\Controllers\\Candidates\\Admin\\CandidateController@avatar",
+    "requests": [
+      "App\\Http\\Requests\\Media\\ImageVariantRequest"
+    ],
+    "contracts": [
+      "App\\Queries\\CandidateProfiles\\ProfileAssetQuery",
+      "App\\Queries\\Candidates\\AdminCandidateCatalog"
+    ],
+    "schema": null
+  },
+  {
     "uri": "/api/v1/admin/candidates/{candidate}/contacts",
     "methods": [
       "POST"
@@ -1136,7 +1154,7 @@
       "App\\Http\\Resources\\Companies\\Admin\\CompanyAdminResource",
       "App\\Queries\\Companies\\AdminCompanyCatalog"
     ],
-    "schema": null
+    "schema": "AdministrativeCompanyStatusCountsPage"
   },
   {
     "uri": "/api/v1/admin/companies/quality",
@@ -1185,7 +1203,7 @@
       "App\\Http\\Resources\\Companies\\Admin\\CompanyAdminDetailResource",
       "App\\Queries\\Companies\\AdminCompanyCatalog"
     ],
-    "schema": null
+    "schema": "ManagedCompanyResponse"
   },
   {
     "uri": "/api/v1/admin/companies/{company}",
@@ -1234,6 +1252,22 @@
     ],
     "contracts": [],
     "schema": null
+  },
+  {
+    "uri": "/api/v1/admin/companies/{company}/review",
+    "methods": [
+      "DELETE"
+    ],
+    "name": "audience.admin.companies.review.destroy",
+    "module": "companies",
+    "handler": "App\\Http\\Controllers\\Companies\\Admin\\CompanyController@destroyReview",
+    "requests": [],
+    "contracts": [
+      "App\\Actions\\Companies\\DeleteCompanyReview",
+      "App\\Http\\Resources\\Companies\\Admin\\CompanyAdminDetailResource",
+      "App\\Queries\\Companies\\AdminCompanyCatalog"
+    ],
+    "schema": "ManagedCompanyResponse"
   },
   {
     "uri": "/api/v1/admin/companies/{company}/verification-documents/{document}",
@@ -1310,7 +1344,7 @@
     "module": "content-management",
     "handler": "App\\Http\\Controllers\\ContentManagement\\Admin\\ContentController@index",
     "requests": [
-      "App\\Http\\Requests\\Support\\PageRequest"
+      "App\\Http\\Requests\\ContentManagement\\SearchPlatformContentRequest"
     ],
     "contracts": [
       "App\\Http\\Resources\\ContentManagement\\PlatformContentResource",
@@ -1642,6 +1676,24 @@
       "App\\Http\\Resources\\Jobs\\Admin\\JobAdminResource",
       "App\\Queries\\Jobs\\AdminJobs"
     ],
+    "schema": "AdministrativeStatusCountsPage"
+  },
+  {
+    "uri": "/api/v1/admin/jobs/form-options",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "name": "audience.admin.jobs.form-options",
+    "module": "jobs",
+    "handler": "App\\Http\\Controllers\\Jobs\\Admin\\JobController@options",
+    "requests": [
+      "App\\Http\\Requests\\Jobs\\JobFormOptionsRequest"
+    ],
+    "contracts": [
+      "App\\Http\\Resources\\Jobs\\JobFormOptionsResource",
+      "App\\Queries\\Jobs\\JobFormQuery"
+    ],
     "schema": null
   },
   {
@@ -1745,6 +1797,23 @@
   {
     "uri": "/api/v1/admin/moderation",
     "methods": [
+      "POST"
+    ],
+    "name": "audience.admin.moderation.store",
+    "module": "moderation",
+    "handler": "App\\Http\\Controllers\\Moderation\\Admin\\ModerationController@store",
+    "requests": [
+      "App\\Http\\Requests\\Moderation\\ManageReportRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Moderation\\SaveReport",
+      "App\\Queries\\Moderation\\ReportedContent"
+    ],
+    "schema": "ManagedReportResponse"
+  },
+  {
+    "uri": "/api/v1/admin/moderation",
+    "methods": [
       "GET",
       "HEAD"
     ],
@@ -1757,6 +1826,20 @@
     "contracts": [
       "App\\Http\\Resources\\Moderation\\Admin\\ReportAdminResource",
       "App\\Queries\\Moderation\\ReportedContent"
+    ],
+    "schema": "AdministrativeStatusCountsPage"
+  },
+  {
+    "uri": "/api/v1/admin/moderation/{report}",
+    "methods": [
+      "DELETE"
+    ],
+    "name": "audience.admin.moderation.destroy",
+    "module": "moderation",
+    "handler": "App\\Http\\Controllers\\Moderation\\Admin\\ModerationController@destroy",
+    "requests": [],
+    "contracts": [
+      "App\\Actions\\Moderation\\DeleteReport"
     ],
     "schema": null
   },
@@ -1777,6 +1860,24 @@
       "App\\Queries\\Moderation\\ReportedContent"
     ],
     "schema": null
+  },
+  {
+    "uri": "/api/v1/admin/moderation/{report}",
+    "methods": [
+      "PUT"
+    ],
+    "name": "audience.admin.moderation.replace",
+    "module": "moderation",
+    "handler": "App\\Http\\Controllers\\Moderation\\Admin\\ModerationController@replace",
+    "requests": [
+      "App\\Http\\Requests\\Moderation\\ManageReportRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Moderation\\SaveReport",
+      "App\\Http\\Resources\\Moderation\\Admin\\ReportAdminResource",
+      "App\\Queries\\Moderation\\ReportedContent"
+    ],
+    "schema": "ManagedReportResponse"
   },
   {
     "uri": "/api/v1/admin/moderation/{report}",
@@ -3309,7 +3410,7 @@
     "contracts": [
       "App\\Http\\Resources\\Users\\Admin\\UserAdminResource"
     ],
-    "schema": null
+    "schema": "AdministrativeRoleCountsPage"
   },
   {
     "uri": "/api/v1/admin/users/export",
@@ -3376,10 +3477,10 @@
     "module": "users",
     "handler": "App\\Http\\Controllers\\Users\\Admin\\UserController@replace",
     "requests": [
-      "App\\Http\\Requests\\Users\\ManagedUserNameRequest"
+      "App\\Http\\Requests\\Users\\ManagedUserRequest"
     ],
     "contracts": [
-      "App\\Actions\\Users\\RenameManagedUser",
+      "App\\Actions\\Users\\UpdateManagedUser",
       "App\\Queries\\Users\\AdminUserDetails"
     ],
     "schema": "ManagedAccountResponse"
@@ -3399,6 +3500,23 @@
       "App\\Queries\\Users\\AdminUserDetails"
     ],
     "schema": null
+  },
+  {
+    "uri": "/api/v1/admin/users/{user}/profile",
+    "methods": [
+      "POST"
+    ],
+    "name": "audience.admin.users.profile",
+    "module": "users",
+    "handler": "App\\Http\\Controllers\\Users\\Admin\\UserController@profile",
+    "requests": [
+      "App\\Http\\Requests\\Administration\\SensitiveAccessRequest"
+    ],
+    "contracts": [
+      "App\\Actions\\Users\\AccessManagedContacts",
+      "App\\Http\\Resources\\Users\\Admin\\ManagedContactsResource"
+    ],
+    "schema": "ManagedContacts"
   },
   {
     "uri": "/api/v1/auth/avatar",

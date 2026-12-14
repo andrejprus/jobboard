@@ -13,7 +13,7 @@ function fixture(t) {
     return realpathSync(folder);
 }
 
-test('the offline assets must exist independently of the bundled styles', async t => {
+test('the recovery assets must exist independently of the bundled styles', async t => {
     await assertPwaAssets();
     await assert.rejects(assertPwaAssets(pathToFileURL(fixture(t) + '/')), { code: 'ENOENT' });
 });

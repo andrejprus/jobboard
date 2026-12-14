@@ -277,6 +277,7 @@ return [
         'offers_approve' => ['label' => 'Darbo pasiūlymai · Patvirtinimas'],
     ],
     'company_review_action' => [
+        'review' => ['label' => 'Redaguoti patikrą'],
         'verify' => ['label' => 'Patvirtinti'],
         'reject' => ['label' => 'Atmesti'],
         'request_documents' => ['label' => 'Paprašyti dokumentų'],

@@ -39,10 +39,10 @@ final class PageBreadcrumbsTest extends TestCase
         $this->assertStringNotContainsString($token, $trail->textContent);
     }
 
-    public function test_offline_documents_and_errors_have_a_decorated_link_back_home(): void
+    public function test_missing_and_retired_pages_have_a_decorated_link_back_home(): void
     {
         foreach (['/pwa/jobs', '/pwa/offline', '/missing-breadcrumb-page'] as $path) {
-            $this->trail($path.'?lang=en', ['/?lang=en'], $path === '/missing-breadcrumb-page' ? 404 : 200);
+            $this->trail($path.'?lang=en', ['/?lang=en'], 404);
         }
     }
 

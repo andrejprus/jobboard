@@ -21,7 +21,7 @@
     "{appName} usa cookie e memoria del browser per far funzionare il sito e conservare le tue scelte.",
     ["Cookie di sessione e sicurezza", "Il cookie di sessione mantiene l’accesso e collega le richieste alla sessione. XSRF-TOKEN protegge i moduli e le modifiche all’account dalle richieste contraffatte. I cookie scadono secondo le impostazioni del sito. Bloccarli può impedire l’accesso o l’invio dei moduli."],
     ["Lingua e interfaccia", "Se la memorizzazione è attiva, il browser conserva la lingua per le visite successive. Altrimenti la lingua resta nella memoria di sessione della scheda in uso. Alcune tabelle dell’account ricordano la disposizione su questo dispositivo. Il comando qui sotto riguarda la lingua. Il cookie jobboard_locale_memory registra per un massimo di un anno che la memorizzazione è disattivata. Il cookie viene rimosso riattivandola. La chiave jobboard-locale salva il codice della lingua nel browser."],
-    ["File offline e cancellazione", "Se è disponibile la navigazione offline, il browser può conservare anteprime pubbliche delle offerte e file dell’applicazione. Puoi cancellarli insieme ai cookie e alle preferenze dalle impostazioni del browser. Potresti dover accedere di nuovo e ripristinare le preferenze locali. L’account {appName} viene conservato."]
+    ["Eliminare i dati del browser", "Puoi cancellare i cookie e le preferenze salvate nelle impostazioni del sito nel browser. Potresti dover accedere di nuovo e impostare nuovamente le preferenze. Il tuo account {appName} rimane disponibile."]
   ],
   "accessibility": [
     "Dichiarazione di accessibilità",

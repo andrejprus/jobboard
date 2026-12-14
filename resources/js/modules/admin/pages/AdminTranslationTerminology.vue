@@ -243,16 +243,16 @@ onMounted(loadLanguages);
       </UiTabs>
     </template>
 
-    <UiModal :open="editor !== null" :busy="busy" :title="label(editor?.id ? 'edit' : 'create')" size="lg" @close="editor = null">
-      <UiForm :validation-route="editor?.id ? 'audience.admin.translation-terminology.update' : 'audience.admin.translation-terminology.store'" :validation-values="termPayload" class="space-y-4" @submit="save">
+    <UiModal scrollable editor-icon="languages" :open="editor !== null" :busy="busy" :title="label(editor?.id ? 'edit' : 'create')" size="lg" @close="editor = null">
+      <UiForm id="admin-glossary-editor" :validation-route="editor?.id ? 'audience.admin.translation-terminology.update' : 'audience.admin.translation-terminology.store'" :validation-values="termPayload" class="space-y-4" @submit="save">
         <GlossaryTermFields v-model="form" :busy="busy" :source-options="sourceOptions" :target-options="targetOptions"
           :field-errors="fieldErrors" />
         <UiText inherit v-if="actionError" role="alert" class="text-sm text-danger">{{ actionError }}</UiText>
-        <UiRegion class="flex flex-wrap gap-3">
-          <UiButton icon="save" type="submit" :loading="busy">{{ label('save') }}</UiButton>
-          <UiButton icon="close" type="button" variant="secondary" :disabled="busy" @click="editor = null">{{ t('editor.cancel') }}</UiButton>
-        </UiRegion>
       </UiForm>
+      <template #footer>
+        <UiButton icon="close" type="button" variant="secondary" :disabled="busy" @click="editor = null">{{ t('editor.cancel') }}</UiButton>
+        <UiButton icon="save" type="submit" form="admin-glossary-editor" :loading="busy">{{ label('save') }}</UiButton>
+      </template>
     </UiModal>
     <UiConfirmDialog :open="deleting !== null" :title="label('delete_title')" :description="label('delete_description')"
       :confirm-label="label('delete')" :close-on-confirm="false" :loading="busy" @confirm="remove" @cancel="deleting = null">

@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers\Users\Admin;
 
+use App\Actions\Users\AccessManagedContacts;
 use App\Actions\Users\BlockUser;
 use App\Actions\Users\ChangeUserRole;
 use App\Actions\Users\CreateManagedUser;
 use App\Actions\Users\DeleteCandidateAccount;
 use App\Actions\Users\ExportUserCatalog;
 use App\Actions\Users\NotifyUser;
-use App\Actions\Users\RenameManagedUser;
 use App\Actions\Users\ReviewPrivacyRequest;
 use App\Actions\Users\RevokeUserSessions;
 use App\Actions\Users\UnblockUser;
+use App\Actions\Users\UpdateManagedUser;
 use App\Enums\Identity\AdminLevel;
 use App\Enums\Identity\Cabinet;
 use App\Enums\Notifications\NotificationCategory;
@@ -21,10 +22,11 @@ use App\Http\Requests\Administration\SensitiveAccessRequest;
 use App\Http\Requests\Users\AdminUserCatalogRequest;
 use App\Http\Requests\Users\DestroyManagedUserRequest;
 use App\Http\Requests\Users\ExportUserCatalogRequest;
-use App\Http\Requests\Users\ManagedUserNameRequest;
+use App\Http\Requests\Users\ManagedUserRequest;
 use App\Http\Requests\Users\ResolvePrivacyRequest;
 use App\Http\Requests\Users\StoreManagedUserRequest;
 use App\Http\Requests\Users\UserAdminAction;
+use App\Http\Resources\Users\Admin\ManagedContactsResource;
 use App\Http\Resources\Users\Admin\UserAdminDetailResource;
 use App\Http\Resources\Users\Admin\UserAdminResource;
 use App\Http\Resources\Users\Admin\UserCatalogCsv;
@@ -42,7 +44,10 @@ final class UserController
 {
     public function index(AdminUserCatalogRequest $request, AdminUsers $users): AnonymousResourceCollection
     {
-        return UserAdminResource::collection($users->paginate($request->validated(), $request->pageSize(), $request->pageNumber())->withQueryString());
+        $catalog = $users->paginate($request->validated(), $request->pageSize(), $request->pageNumber());
+
+        return UserAdminResource::collection($catalog['records']->withQueryString())
+            ->additional(['meta' => ['role_counts' => $catalog['role_counts']]]);
     }
 
     public function show(User $user, AdminUserDetails $details): UserAdminDetailResource
@@ -50,17 +55,23 @@ final class UserController
         return new UserAdminDetailResource($details($user));
     }
 
+    public function profile(SensitiveAccessRequest $request, User $user, AccessManagedContacts $access): JsonResponse
+    {
+        $contacts = $access->handle($request->user(), $user, $request->validated('justification'));
+
+        return (new ManagedContactsResource($contacts))->response()->header('Cache-Control', 'no-store');
+    }
+
     public function store(StoreManagedUserRequest $request, CreateManagedUser $create, AdminUserDetails $details): JsonResponse
     {
-        $data = $request->validated();
-        $account = $create->handle($request->user(), $data['first_name'], $data['last_name'], $data['email'], Cabinet::from($data['role']));
+        $account = $create->handle($request->user(), $request->fields(), Cabinet::from($request->validated('role')));
 
         return $this->show($account, $details)->response()->setStatusCode(Response::HTTP_CREATED)->header('Cache-Control', 'no-store');
     }
 
-    public function replace(ManagedUserNameRequest $request, User $user, RenameManagedUser $rename, AdminUserDetails $details): JsonResponse
+    public function replace(ManagedUserRequest $request, User $user, UpdateManagedUser $update, AdminUserDetails $details): JsonResponse
     {
-        $rename->handle($request->user(), $user, $request->validated('first_name'), $request->validated('last_name'));
+        $update->handle($request->user(), $user, $request->fields());
 
         return $this->show($user, $details)->response()->header('Cache-Control', 'no-store');
     }

@@ -4,6 +4,106 @@
         "sections": {
             "website": [
                 {
+                    "id": "live-vacancies-only",
+                    "icon": "lucide:globe",
+                    "text": "Svetainė veikia tik prisijungus prie interneto. Naršyklė neberodo išsaugotų darbo skelbimų. Prisijungę prie interneto atverkite svetainę iš naujo. Ankstesnės skelbimų kopijos bus pašalintos automatiškai."
+                },
+                {
+                    "id": "companies-first-click",
+                    "icon": "lucide:mouse-pointer-click",
+                    "text": "Kai įkeliamos darbdavio teisės, meniu nuorodos lieka savo vietose. Įmonių sąrašą atversite vienu paspaudimu. Logotipų įkėlimas nebeeikvoja puslapių užklausoms skirto limito."
+                },
+                {
+                    "id": "company-navigation-review",
+                    "icon": "lucide:route",
+                    "text": "Patikrinome, kodėl kartais nepavykdavo atverti įmonių sąrašo. Kol buvo tikrinamos teisės ieškoti kandidatų, pasislinkdavo meniu nuorodos."
+                },
+                {
+                    "id": "editor-actions-and-fields",
+                    "icon": "lucide:panels-top-left",
+                    "text": "Ilgose redagavimo formose išsaugojimo mygtukas lieka matomas slenkant laukus. Jei užversite pakeistą katalogo įrašą, galėsite grįžti ir tęsti darbą."
+                },
+                {
+                    "id": "home-practical-guides",
+                    "icon": "lucide:clipboard-check",
+                    "text": "Pradžios puslapyje greta rasite patarimų, kaip parengti gyvenimo aprašymą ir darbo skelbimą. Po patarimais galite atverti visus dažniausiai užduodamus klausimus."
+                },
+                {
+                    "id": "home-audience-shortcuts",
+                    "icon": "lucide:briefcase-business",
+                    "text": "Pradžios puslapyje lengviau atskirsite darbo ieškantiems žmonėms ir darbdaviams skirtas nuorodas. Pasirinkite savo kortelę ir atverkite registraciją arba darbo erdvę."
+                },
+                {
+                    "id": "admin-platform-options",
+                    "icon": "lucide:settings-2",
+                    "text": "Svetainės nustatymuose pasirinkite norimą grupę. Prieš išsaugodami galite atšaukti pakeitimus ir grįžti prie ankstesnių reikšmių."
+                },
+                {
+                    "id": "admin-page-section-order",
+                    "icon": "lucide:layers",
+                    "text": "Keisdami darbo skelbimo skilčių tvarką matysite, kaip jos bus išdėstytos. Patikrinkite peržiūrą ir išsaugokite pakeitimus."
+                },
+                {
+                    "id": "admin-theme-preview",
+                    "icon": "lucide:palette",
+                    "text": "Išvaizdos nustatymai suskirstyti į grupes. Prieš paskelbdami spalvų pakeitimus peržiūrėkite, kaip atrodys tekstas ir mygtukai."
+                },
+                {
+                    "id": "admin-seo-tools",
+                    "icon": "lucide:globe",
+                    "text": "Paieškos sistemų nustatymuose galite filtruoti įrašus pagal kalbą ir būseną, palyginti pakeitimus ir peržiūrėti patikrų rezultatus."
+                },
+                {
+                    "id": "admin-avatar-navigation",
+                    "icon": "lucide:eye-off",
+                    "text": "Administratoriaus meniu paslėpta profilio nuotraukų bibliotekos nuoroda. Turintys prieigą biblioteką ir toliau gali atverti tiesiogiai."
+                },
+                {
+                    "id": "admin-faq-management",
+                    "icon": "help",
+                    "text": "Klausimus ir kategorijas galite rasti pagal pavadinimą, redaguoti, pašalinti ir keisti jų eilę. Prieš skelbdami patikrinkite pasirinktos kalbos atsakymus."
+                },
+                {
+                    "id": "admin-publication-filters",
+                    "icon": "lucide:list-filter",
+                    "text": "Turinio sąraše ieškokite pagal antraštę, tekstą, adresą ar įrašo numerį. Paiešką galite patikslinti pasirinkę kalbą, būseną ir datas."
+                },
+                {
+                    "id": "admin-verification-editor",
+                    "icon": "lucide:shield-check",
+                    "text": "Įmonės kortelėje galite atnaujinti patikros būseną, pastabą ir leidimą skelbti. Pašalinus patikros sprendimą, išsaugoma įmonė, jos dokumentai ir galiojantys apribojimai."
+                },
+                {
+                    "id": "admin-report-management",
+                    "icon": "lucide:flag",
+                    "text": "Skundų sąraše pasirinkite būseną arba sukurkite įrašą. Kortelėje galite keisti skundo duomenis, prioritetą ir atsakingą asmenį, įrašyti sprendimą arba pašalinti skundą."
+                },
+                {
+                    "id": "admin-application-statuses",
+                    "icon": "lucide:clipboard-list",
+                    "text": "Paraiškų skirtukuose matysite, kiek paraiškų yra kiekviename atrankos etape. Pasirinkite būseną, kad peržiūrėtumėte atitinkamas paraiškas."
+                },
+                {
+                    "id": "admin-job-statuses",
+                    "icon": "jobs",
+                    "text": "Darbo skelbimai sugrupuoti pagal būseną. Pasirinkite skirtuką ir atverkite skelbimą, kad galėtumėte redaguoti pareigas, darbo sąlygas ir kandidatavimo tvarką."
+                },
+                {
+                    "id": "admin-company-statuses",
+                    "icon": "lucide:building-2",
+                    "text": "Įmonių sąraše pasirinkite įmonės būseną, o patikros būseną nurodykite atskirai. Įmonės kortelėje galite redaguoti rekvizitus, padalinius ir kontaktus."
+                },
+                {
+                    "id": "admin-candidate-photo",
+                    "icon": "lucide:image",
+                    "text": "Kandidatų sąraše prie vardo rodoma profilio nuotrauka. Jei jos nėra, matysite inicialus."
+                },
+                {
+                    "id": "admin-role-counts",
+                    "icon": "lucide:users-round",
+                    "text": "Naudotojų sąraše matysite, kiek yra kandidatų, darbdavių ir administratorių. Pasirinkite vaidmenį ir atverkite kortelę, kad galėtumėte redaguoti paskyrą bei profilį."
+                },
+                {
                     "id": "admin-geography-directory",
                     "icon": "lucide:map",
                     "text": "Geografijos žinyne vietoves rasite pagal pavadinimą, tipą ir būseną. Išskleiskite šalį ar regioną, kad pridėtumėte vietovę. CSV mygtukas rodo, kurios šalies duomenis atsisiųsite."

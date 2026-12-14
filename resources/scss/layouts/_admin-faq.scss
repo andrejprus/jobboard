@@ -1,0 +1,143 @@
+@use '../abstracts/mixins' as ui;
+
+.admin-faq {
+  --faq-admin-padding: clamp(var(--ui-space-3), 2vw, var(--ui-space-5));
+
+  min-inline-size: 0;
+  container: faq-directory / inline-size;
+  border-radius: var(--ui-radius-xl);
+
+  .ui-heading {
+    @include ui.centered-row(space-2, $wrap: wrap);
+
+    overflow-wrap: anywhere;
+    .ui-icon { color: var(--ui-color-info); }
+  }
+
+  .ui-button { max-inline-size: 100%; }
+}
+
+.faq-admin-toolbar,
+.faq-directory-filters {
+  @include ui.grid(space-3);
+
+  padding: var(--faq-admin-padding);
+  align-items: end;
+}
+
+.faq-admin-toolbar {
+  align-items: center;
+  border-block-end: var(--ui-border-width) solid var(--ui-color-border);
+}
+
+.faq-publication {
+  @include ui.centered-row(space-2, $wrap: wrap);
+
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-font-secondary);
+}
+
+.faq-status,
+.faq-admin-count {
+  @include ui.centered-row(space-1);
+
+  background-color: var(--ui-color-surface-muted);
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-font-meta);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ui-weight-semibold);
+  border-radius: var(--ui-radius-md);
+  padding: var(--ui-space-1) var(--ui-space-2);
+}
+
+.faq-status[data-status='published'] {
+  background-color: var(--ui-color-success-bg);
+  color: var(--ui-color-success);
+}
+
+.faq-directory-filters {
+  grid-template-columns: minmax(0, 1fr) auto;
+  > :first-child { grid-column: 1 / -1; }
+  .ui-icon-button { border-radius: var(--ui-field-radius); }
+}
+
+.faq-admin-actions {
+  padding: var(--ui-space-3) var(--faq-admin-padding);
+  background-color: var(--ui-color-surface-muted);
+  border-block: var(--ui-border-width) solid var(--ui-color-border);
+  .faq-admin-count { background-color: var(--ui-color-surface); }
+}
+
+.faq-admin-group {
+  .faq-group-title { padding: var(--ui-space-3) var(--faq-admin-padding); }
+  .ui-heading {
+    min-inline-size: 0;
+    color: var(--ui-color-info);
+  }
+
+  & + & { border-block-start: var(--ui-border-width) solid var(--ui-color-border); }
+}
+
+.faq-admin-row {
+  @include ui.grid(space-2, minmax(0, 1fr) auto);
+
+  border-block-start: var(--ui-border-width) solid var(--ui-color-border);
+  padding-inline: var(--faq-admin-padding);
+  overflow-wrap: anywhere;
+  transition: background-color var(--ui-motion-fast) var(--ui-motion-ease);
+
+  &:hover,
+  &:focus-within { background-color: var(--ui-color-surface-muted); }
+
+  .ui-icon-button { margin-block: var(--ui-space-2); }
+  summary { padding-block: var(--ui-space-3); }
+  summary::marker { color: var(--ui-color-info); }
+  p {
+    padding-block-end: var(--ui-space-4);
+    white-space: pre-line;
+    color: var(--ui-color-text-secondary);
+  }
+}
+
+.faq-editor {
+  @include ui.grid(space-3);
+
+  min-inline-size: 0;
+
+  fieldset,
+  .faq-tools {
+    @include ui.grid(space-3);
+
+    padding: var(--ui-space-3);
+    min-inline-size: 0;
+    border-radius: var(--ui-radius-lg);
+    border: var(--ui-border-width) solid var(--ui-color-border);
+  }
+
+  .faq-tools {
+    background-color: var(--ui-color-surface-muted);
+    display: block;
+
+    > summary { cursor: pointer; }
+    > summary::marker { color: var(--ui-color-info); }
+  }
+
+  .ui-button { max-inline-size: 100%; }
+}
+
+.faq-editor-actions {
+  @include ui.centered-row(space-2, $wrap: wrap);
+
+  justify-content: space-between;
+}
+
+@container faq-directory (inline-size >= 42rem) {
+  .faq-directory-filters {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto;
+    > :first-child { grid-column: auto; }
+  }
+
+  .faq-admin-toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(min-content, auto);
+  }
+}

@@ -39,12 +39,15 @@ const inlineNavigation = computed(() => guest.value ? tabletNavigation.value : d
 const showAccount = computed(() => !props.workspace && auth.isAuthenticated);
 const cabinetIcon = computed(() => ({ admin: 'admin', candidate: 'candidate', employer: 'companies' }[auth.cabinet] ?? 'profile'));
 const platform = usePlatformUi();
-const emptyAccountData = () => ({ companies: [], defaultCompanyId: null, messages: 0, notifications: 0 });
+const emptyAccountData = () => ({ loading: auth.isEmployer, companies: [], defaultCompanyId: null, messages: 0, notifications: 0 });
 const accountData = shallowRef(emptyAccountData());
 const companies = computed(() => accountData.value.companies);
 const defaultCompanyId = computed(() => accountData.value.defaultCompanyId);
 const explicitCompany = computed(() => companies.value.find(({ id }) => id === auth.navigationCompanyId));
 const workspaceCompany = inject('selectedEmployerCompany', null);
+const membershipsLoading = inject('employerMembershipsLoading', null);
+const pendingSearch = computed(() => auth.isEmployer && (membershipsLoading?.value ?? (!props.workspace && accountData.value.loading))
+    ? workspaceLinks.employer.candidateSearch : undefined);
 const activeCompany = computed(() => workspaceCompany ? workspaceCompany.value
     : explicitCompany.value ?? companies.value.find(({ id }) => id === defaultCompanyId.value) ?? companies.value[0]);
 const audience = computed(() => !props.workspace && (auth.isEmployer || auth.isSeeker) ? auth.cabinet : null);
@@ -178,11 +181,11 @@ onUnmounted(() => {
           <LanguageSelect :compact="!guest" class="shrink-0" />
         </div>
       </div>
-      <PublicNavigationLinks v-if="inlineNavigation" :links="navigation" bar />
+      <PublicNavigationLinks v-if="inlineNavigation" :links="navigation" :pending="pendingSearch" bar />
     </UiContainer>
     <UiDrawer v-if="mobileMenuOpen" v-model:open="mobileMenuOpen" size="sm" :title="t('navigation.menu.title')" :close-label="t('navigation.menu.close')">
       <nav class="grid min-w-0 grid-cols-1 gap-1 font-semibold text-strong wrap-anywhere" :aria-label="t('navigation.ui.mobile')">
-        <PublicNavigationLinks :links="navigation" drawer @follow="followMobile" />
+        <PublicNavigationLinks :links="navigation" :pending="pendingSearch" drawer @follow="followMobile" />
         <div v-if="!workspace" class="mt-3 grid min-w-0 grid-cols-1 gap-2 border-t border-subtle pt-3">
           <template v-if="!auth.isAuthenticated">
             <UiButton v-for="(item, action) in guestLinks" :key="action" :to="item.to" :icon="item.icon"

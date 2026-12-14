@@ -12,6 +12,10 @@ final class JobFormOptionsRequest extends CompanyPageRequest
     {
         return [
             ...parent::rules(),
+            ...($this->routeIs('audience.admin.jobs.form-options') ? [
+                'company_id' => Fields::id()->required(),
+                'company_office_id' => Fields::id()->sometimes()->required(),
+            ] : []),
             'department_id' => Fields::id()->sometimes()->required(),
             'recruiter_id' => Fields::id()->sometimes()->required(),
             'compact_taxonomy' => FluentRule::boolean()->sometimes(),

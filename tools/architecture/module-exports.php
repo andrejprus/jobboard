@@ -90,6 +90,7 @@ use App\Queries\Skills\SkillNameFilter;
 use App\Queries\TalentPools\TalentPoolQuery;
 use App\Queries\Tasks\RecruitmentTasks;
 use App\Queries\Verification\CompanyVerificationDocuments;
+use App\Rules\CandidateProfiles\ProfileTaxonomy;
 use App\Rules\CandidateProfiles\ValidLanguageLevel;
 use App\Rules\Companies\CompanyJurisdiction;
 use App\Rules\Education\EducationEntry;
@@ -273,7 +274,8 @@ return [
     WebpImage::class => ['Avatars', 'Companies', 'Media'],
     CareerFileStorage::class => ['CandidateProfiles', 'Certifications', 'Media'],
     NativeReferences::class => ['CandidateProfiles', 'Candidates', 'Jobs'],
-    OccupationPath::class => ['CandidateProfiles', 'Candidates', 'Jobs', 'Resumes', 'Seo'],
+    ProfileTaxonomy::class => ['Users'],
+    OccupationPath::class => ['Users', 'CandidateProfiles', 'Candidates', 'Jobs', 'Resumes', 'Seo'],
     OccupationPaths::class => ['Jobs'],
     OccupationIndex::class => ['Companies', 'Jobs', 'Candidates'],
     ReferenceCatalog::class => ['Candidates', 'CandidateMatching', 'Resumes', 'Companies', 'Administration', 'AtsPipeline', 'CandidateProfiles', 'Jobs', 'JobOffers', 'Seo', 'TranslationManagement'],

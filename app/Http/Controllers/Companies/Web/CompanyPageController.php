@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Companies\Web;
 use App\Enums\Companies\CompanyProfileVisibility;
 use App\Http\Requests\Companies\PublicCompanyPageRequest;
 use App\Http\Requests\Support\PublicPageRequest;
+use App\Http\Resources\Companies\Public\CompanyListResource;
 use App\Queries\Companies\CompanyCatalog;
 use App\Services\Companies\PublicCompanyContent;
 use App\Support\PublicPage;
@@ -27,6 +28,12 @@ final class CompanyPageController
             ...$seo->metadata(route('web.public.companies', absolute: false), $title, $description, ! $variant, page: $request->pageNumber(), type: 'companies',
                 variables: ['company_count' => $page->total()]),
             'publicEntry' => 'resources/js/modules/companies/pages/CompanyIndexView.vue',
+            'initialCompanies' => [
+                'uri' => $request->getRequestUri(),
+                'locale' => app()->getLocale(),
+                'data' => CompanyListResource::collection($page->getCollection())->resolve($request),
+                'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()],
+            ],
             'publicContent' => ['title' => $title, 'intro' => $description, 'companies' => $page->items(),
                 'pagination' => $page, 'pagination_query' => $request->safe()->except('page'), 'path' => route('web.public.companies', absolute: false)],
         ])->header('Cache-Control', 'private, no-store');

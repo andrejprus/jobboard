@@ -1,0 +1,40 @@
+.admin-catalog-tabs {
+  min-inline-size: 0;
+
+  .ui-tab-list {
+    gap: var(--ui-space-2);
+    border: 0;
+  }
+
+  .ui-tab {
+    border: var(--ui-border-width) solid var(--ui-color-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-color-surface);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    justify-content: flex-start;
+
+    &[aria-selected='true'] {
+      background: var(--ui-color-primary);
+      color: var(--ui-color-on-primary);
+      border-color: var(--ui-color-primary);
+    }
+  }
+
+  .catalog-tab-count {
+    min-inline-size: var(--ui-space-6);
+    padding: var(--ui-space-1) var(--ui-space-2);
+    border-radius: var(--ui-radius-md);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    font-size: var(--ui-font-meta);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    margin-inline-start: auto;
+  }
+
+  @media (width <= 40rem) {
+    .ui-tab { flex: 1 1 var(--ui-grid-column-sm); }
+  }
+}

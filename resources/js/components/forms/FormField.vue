@@ -25,8 +25,6 @@ const root = ref(null);
 const inherited = inject(liveFormKey, null);
 const validation = inherited ?? useLiveValidation(root);
 const language = useLanguageStore();
-const guidance = computed(() => validation.guidance.value?.group === root.value ? validation.guidance.value?.issue : undefined);
-const descriptionId = computed(() => props.description || slots.description ? `${id.value}-description` : guidance.value ? `${id.value}-hint` : undefined);
 const liveErrors = computed(() => validation.issues.value.filter((entry) => entry.group === root.value && !entry.announced)
     .map(({ issue }) => issue.message ?? language.text(issue.key, undefined, issue.values)).filter(Boolean));
 const externalErrors = computed(() => validation.stale(props.name || props.id) ? []
@@ -37,6 +35,8 @@ onUpdated(validation.schedule);
 if (!inherited) watch(() => language.current, validation.schedule, { flush: 'post' });
 const errorId = computed(() => errors.value.length || slots.error ? `${id.value}-error` : undefined);
 const invalid = computed(() => props.invalid || Boolean(errorId.value));
+const guidance = computed(() => !invalid.value && validation.guidance.value?.group === root.value ? validation.guidance.value?.issue : undefined);
+const descriptionId = computed(() => props.description || slots.description ? `${id.value}-description` : guidance.value ? `${id.value}-hint` : undefined);
 
 let activeIcons = 0;
 const inlineIcons = ref(false);

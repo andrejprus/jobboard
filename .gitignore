@@ -27,7 +27,7 @@
 /node_modules
 /public/build
 /public/pwa/medeo.css
-/public/pwa/offline.css
+/public/pwa/recovery.css
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage

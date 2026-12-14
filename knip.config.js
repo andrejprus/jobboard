@@ -10,7 +10,7 @@ export default {
         'playwright.route-audit.config.js',
         'resources/views/**/*.vue',
         'resources/scss/documents/{base,mail,report,resume,docx-preview}.scss',
-        'public/pwa/offline.js', 'public/service-worker.js',
+        'public/service-worker.js',
         'tests/visual/fixture/mount.js', 'tests/visual/screenshot.scss', 'tests/visual-routes/*.spec.js',
         'tools/execution/{check-docs,navigation,protocol,tasks}.mjs', 'tools/execution/*.test.mjs',
         'tools/restrictions/check.mjs',

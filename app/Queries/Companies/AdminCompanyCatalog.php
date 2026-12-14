@@ -13,17 +13,21 @@ use App\Models\Companies\CompanyProfile;
 use App\Models\CompanyTeams\CompanyMember;
 use App\Models\Users\User;
 use App\Queries\Audit\AdminHistory;
+use App\Services\Companies\CompanyReview;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
 
 final class AdminCompanyCatalog
 {
-    public function paginate(array $filters, int $pageSize): LengthAwarePaginator
+    public function __construct(private readonly CompanyManagementQuery $management) {}
+
+    /** @return Builder<Company> */
+    private function matching(array $filters): Builder
     {
-        $companies = $this->query();
-        if ($search = $filters['search'] ?? null) {
-            BooleanSearch::whereContains($companies, 'name', $search);
+        $companies = Company::query();
+        if (isset($filters['search']) && $filters['search'] !== '') {
+            BooleanSearch::whereContains($companies, 'name', $filters['search']);
         }
         if (isset($filters['status'])) {
             $status = CompanyVerificationStatus::from($filters['status']);
@@ -38,6 +42,26 @@ final class AdminCompanyCatalog
             });
         }
 
+        return $companies;
+    }
+
+    /** @return array<string,int> */
+    public function statusCounts(array $filters): array
+    {
+        $matches = $this->matching($filters);
+        $counts = ['all' => 0];
+        foreach (CompanyStatus::cases() as $status) {
+            $count = (clone $matches)->where('company_status', $status)->count();
+            $counts[$status->value] = $count;
+            $counts['all'] += $count;
+        }
+
+        return $counts;
+    }
+
+    public function paginate(array $filters, int $pageSize): LengthAwarePaginator
+    {
+        $companies = $this->query($filters);
         if (isset($filters['company_status'])) {
             $companies->where('company_status', CompanyStatus::from($filters['company_status']));
         }
@@ -49,9 +73,11 @@ final class AdminCompanyCatalog
             ->paginate($pageSize, page: (int) ($filters['page'] ?? 1));
     }
 
-    public function details(Company $company): array
+    public function details(Company $company, bool $editable = false): array
     {
-        $company = $this->query()->whereKey($company->id)->firstOrFail();
+        $company = $this->query([])->when($editable, fn (Builder $query) => $query
+            ->with(['user:id,name,role,is_admin,blocked_at,account_deleted_at', 'publicProfile']))
+            ->whereKey($company->id)->firstOrFail();
         $member = new CompanyMember;
         $user = new User;
         $members = Schema::hasTable($member->getTable()) ? $company->members()->whereHas('user')
@@ -61,6 +87,8 @@ final class AdminCompanyCatalog
 
         return [
             'company' => $company,
+            'has_verification_review' => CompanyReview::hasDecision($company, $company->adminReview),
+            'editor' => $editable ? $this->management->forEditor($company, $company->user) : null,
             'team' => $members,
             'verification_documents' => $company->verificationDocuments()
                 ->latest('id')->limit(50)->get(['id', 'name', 'mime_type', 'size_bytes', 'created_at']),
@@ -72,9 +100,9 @@ final class AdminCompanyCatalog
     }
 
     /** @return Builder<Company> */
-    private function query(): Builder
+    private function query(array $filters): Builder
     {
-        return Company::query()->with(['user:id,name', 'adminReview'])
+        return $this->matching($filters)->with(['user:id,name', 'adminReview'])
             ->when(Schema::hasTable((new CompanyProfile)->getTable()), fn (Builder $companies) => $companies
                 ->with('publicProfile:company_id,legal_name,registration_number,country,legal_address,industry,size'))
             ->withCount([

@@ -4,7 +4,7 @@
     {
       "module": "admin",
       "pages": 27,
-      "components": 76,
+      "components": 92,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -113,7 +113,7 @@
       "module": "candidates",
       "pages": 0,
       "components": 0,
-      "apiOperations": 24,
+      "apiOperations": 25,
       "factories": 0,
       "translatedEnums": 3,
       "enumCases": 9
@@ -122,10 +122,10 @@
       "module": "companies",
       "pages": 5,
       "components": 30,
-      "apiOperations": 27,
+      "apiOperations": 28,
       "factories": 9,
       "translatedEnums": 18,
-      "enumCases": 126
+      "enumCases": 127
     },
     {
       "module": "company-teams",
@@ -221,7 +221,7 @@
       "module": "jobs",
       "pages": 17,
       "components": 71,
-      "apiOperations": 31,
+      "apiOperations": 32,
       "factories": 2,
       "translatedEnums": 19,
       "enumCases": 80
@@ -266,7 +266,7 @@
       "module": "moderation",
       "pages": 0,
       "components": 0,
-      "apiOperations": 6,
+      "apiOperations": 9,
       "factories": 1,
       "translatedEnums": 5,
       "enumCases": 23
@@ -364,7 +364,7 @@
     {
       "module": "server-views",
       "pages": 0,
-      "components": 62,
+      "components": 60,
       "apiOperations": 0,
       "factories": 0,
       "translatedEnums": 0,
@@ -373,7 +373,7 @@
     {
       "module": "settings",
       "pages": 3,
-      "components": 16,
+      "components": 17,
       "apiOperations": 22,
       "factories": 2,
       "translatedEnums": 1,
@@ -455,7 +455,7 @@
       "module": "users",
       "pages": 0,
       "components": 0,
-      "apiOperations": 12,
+      "apiOperations": 13,
       "factories": 1,
       "translatedEnums": 5,
       "enumCases": 18
@@ -491,88 +491,88 @@
       "key": "api-schemas",
       "label": "Схема ответа в core.json",
       "unit": "Зарегистрированные операции API",
-      "numerator": 257,
-      "denominator": 499
+      "numerator": 266,
+      "denominator": 506
     },
     {
       "key": "api-resource-references",
       "label": "Явная ссылка на Resource в методе",
       "unit": "Зарегистрированные операции API",
-      "numerator": 406,
-      "denominator": 499
+      "numerator": 410,
+      "denominator": 506
     }
   ],
   "enumLocales": [
     {
       "locale": "de",
-      "expected": 624,
-      "found": 624,
+      "expected": 625,
+      "found": 625,
       "missing": []
     },
     {
       "locale": "en",
-      "expected": 624,
-      "found": 624,
+      "expected": 625,
+      "found": 625,
       "missing": []
     },
     {
       "locale": "es",
-      "expected": 624,
-      "found": 624,
+      "expected": 625,
+      "found": 625,
       "missing": []
     },
     {
       "locale": "et",
-      "expected": 624,
-      "found": 624,
+      "expected": 625,
+      "found": 625,
       "missing": []
     },
     {
       "locale": "fr",
-      "expected": 624,
-      "found": 624,
+      "expected": 625,
+      "found": 625,
       "missing": []
     },
     {
       "locale": "it",
-      "expected": 624,
-      "found": 624,
+      "expected": 625,
+      "found": 625,
       "missing": []
     },
     {
       "locale": "lt",
-      "expected": 624,
-      "found": 624,
+      "expected": 625,
+      "found": 625,
       "missing": []
     },
     {
       "locale": "lv",
-      "expected": 624,
-      "found": 624,
+      "expected": 625,
+      "found": 625,
       "missing": []
     },
     {
       "locale": "pl",
-      "expected": 624,
-      "found": 624,
+      "expected": 625,
+      "found": 625,
       "missing": []
     },
     {
       "locale": "pt",
-      "expected": 624,
-      "found": 624,
+      "expected": 625,
+      "found": 625,
       "missing": []
     },
     {
       "locale": "ru",
-      "expected": 624,
-      "found": 624,
+      "expected": 625,
+      "found": 625,
       "missing": []
     },
     {
       "locale": "uk",
-      "expected": 624,
-      "found": 624,
+      "expected": 625,
+      "found": 625,
       "missing": []
     }
   ],
@@ -599,6 +599,7 @@
     "LpkCatalogSeeder.php",
     "LpkOccupationRelationsSeeder.php",
     "LucideIconsSeeder.php",
+    "ModerationSeeder.php",
     "OccupationCatalogSeeder.php",
     "OccupationTermsSeeder.php",
     "OccupationTranslationsSeeder.php",

@@ -277,6 +277,7 @@ return [
         'offers_approve' => ['label' => 'Job offers · Approve'],
     ],
     'company_review_action' => [
+        'review' => ['label' => 'Edit verification'],
         'verify' => ['label' => 'Verify'],
         'reject' => ['label' => 'Reject'],
         'request_documents' => ['label' => 'Request documents'],

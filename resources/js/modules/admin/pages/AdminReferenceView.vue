@@ -371,7 +371,7 @@ async function save() {
     <UiForm v-if="editing" ref="editor" :inert="mergeBusy || undefined" :key="record.id ?? 'new'" tabindex="-1" aria-labelledby="reference-title"
       :validation-route="record.id ? 'audience.admin.references.update' : 'audience.admin.references.store'"
       :validation-route-params="{ kind, entry: record.id }" :validation-values="referenceValues" :validation-issues="translationIssues"
-      class="ui-surface grid min-w-0 gap-4 p-5 text-sm sm:grid-cols-2" @submit="save">
+      class="ui-editor-inline ui-surface grid min-w-0 gap-4 text-sm sm:grid-cols-2" @submit="save">
       <FormErrorSummary :errors="fieldErrors" focus-on-error class="sm:col-span-2" />
       <UiHeading as="h2" id="reference-title" class="text-section-heading sm:col-span-2">{{ record.id ? t('admin.ui.edit-reference-entry') : t('admin.ui.new-reference-entry') }}</UiHeading>
       <LpkRecordNotice v-if="record.lpk" />
@@ -453,7 +453,7 @@ async function save() {
       <FormField name="active" :error="fieldErrors.active" :loading="busy">
         <FormCheckbox icon="verification" v-model="form.active" :label="t('common.ui.active')" />
       </FormField>
-      <UiRegion class="flex flex-wrap justify-end gap-2">
+      <UiRegion class="ui-editor-actions sm:col-span-2">
         <UiButton icon="close" type="button" variant="secondary" :disabled="locked" @click="closeEditor">{{ t('editor.cancel') }}</UiButton>
         <UiButton icon="save" :disabled="locked" :loading="busy" type="submit">{{ t('admin.ui.save-entry') }}</UiButton>
       </UiRegion>

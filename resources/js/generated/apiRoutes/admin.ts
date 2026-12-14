@@ -20,6 +20,7 @@ export const audienceAdminAvatarMediaReport = () => '/v1/admin/avatar-media/repo
 export const audienceAdminAvatarMediaStore = () => '/v1/admin/avatar-media' as const;
 export const audienceAdminAvatarMediaSync = () => '/v1/admin/avatar-media/sync' as const;
 export const audienceAdminBackup = () => '/v1/admin/backup' as const;
+export const audienceAdminCandidatesAvatar = (candidate: RouteKey) => `/v1/admin/candidates/${segment(candidate)}/avatar` as const;
 export const audienceAdminCandidatesContacts = (candidate: RouteKey) => `/v1/admin/candidates/${segment(candidate)}/contacts` as const;
 export const audienceAdminCandidatesIndex = () => '/v1/admin/candidates' as const;
 export const audienceAdminCandidatesShow = (candidate: RouteKey) => `/v1/admin/candidates/${segment(candidate)}` as const;
@@ -28,6 +29,7 @@ export const audienceAdminCompaniesDestroy = (company: RouteKey) => `/v1/admin/c
 export const audienceAdminCompaniesIndex = () => '/v1/admin/companies' as const;
 export const audienceAdminCompaniesQuality = () => '/v1/admin/companies/quality' as const;
 export const audienceAdminCompaniesReplace = (company: RouteKey) => `/v1/admin/companies/${segment(company)}` as const;
+export const audienceAdminCompaniesReviewDestroy = (company: RouteKey) => `/v1/admin/companies/${segment(company)}/review` as const;
 export const audienceAdminCompaniesShow = (company: RouteKey) => `/v1/admin/companies/${segment(company)}` as const;
 export const audienceAdminCompaniesStore = () => '/v1/admin/companies' as const;
 export const audienceAdminCompaniesUpdate = (company: RouteKey) => `/v1/admin/companies/${segment(company)}` as const;
@@ -55,6 +57,7 @@ export const audienceAdminGeographySearch = () => '/v1/admin/geography/locations
 export const audienceAdminGeographyStore = (kind: RouteKey) => `/v1/admin/geography/${segment(kind)}` as const;
 export const audienceAdminGeographyUpdate = (kind: RouteKey, entry: RouteKey) => `/v1/admin/geography/${segment(kind)}/${segment(entry)}` as const;
 export const audienceAdminJobsDestroy = (job: RouteKey) => `/v1/admin/jobs/${segment(job)}` as const;
+export const audienceAdminJobsFormOptions = () => '/v1/admin/jobs/form-options' as const;
 export const audienceAdminJobsIndex = () => '/v1/admin/jobs' as const;
 export const audienceAdminJobsReplace = (job: RouteKey) => `/v1/admin/jobs/${segment(job)}` as const;
 export const audienceAdminJobsShow = (job: RouteKey) => `/v1/admin/jobs/${segment(job)}` as const;
@@ -62,9 +65,12 @@ export const audienceAdminJobsStore = () => '/v1/admin/jobs' as const;
 export const audienceAdminJobsUpdate = (job: RouteKey) => `/v1/admin/jobs/${segment(job)}` as const;
 export const audienceAdminLanguagesIndex = () => '/v1/admin/languages' as const;
 export const audienceAdminLanguagesUpdate = (locale: RouteKey) => `/v1/admin/languages/${segment(locale)}` as const;
+export const audienceAdminModerationDestroy = (report: RouteKey) => `/v1/admin/moderation/${segment(report)}` as const;
 export const audienceAdminModerationIndex = () => '/v1/admin/moderation' as const;
 export const audienceAdminModerationMessage = (report: RouteKey) => `/v1/admin/moderation/${segment(report)}/message` as const;
+export const audienceAdminModerationReplace = (report: RouteKey) => `/v1/admin/moderation/${segment(report)}` as const;
 export const audienceAdminModerationShow = (report: RouteKey) => `/v1/admin/moderation/${segment(report)}` as const;
+export const audienceAdminModerationStore = () => '/v1/admin/moderation' as const;
 export const audienceAdminModerationUpdate = (report: RouteKey) => `/v1/admin/moderation/${segment(report)}` as const;
 export const audienceAdminMonitoring = () => '/v1/admin/monitoring' as const;
 export const audienceAdminPageSectionsJobDetailsShow = () => '/v1/admin/page-sections/job-details' as const;
@@ -157,6 +163,7 @@ export const audienceAdminTranslationsShow = (locale: RouteKey) => `/v1/admin/tr
 export const audienceAdminUsersDestroy = (user: RouteKey) => `/v1/admin/users/${segment(user)}` as const;
 export const audienceAdminUsersExport = () => '/v1/admin/users/export' as const;
 export const audienceAdminUsersIndex = () => '/v1/admin/users' as const;
+export const audienceAdminUsersProfile = (user: RouteKey) => `/v1/admin/users/${segment(user)}/profile` as const;
 export const audienceAdminUsersReplace = (user: RouteKey) => `/v1/admin/users/${segment(user)}` as const;
 export const audienceAdminUsersShow = (user: RouteKey) => `/v1/admin/users/${segment(user)}` as const;
 export const audienceAdminUsersStore = () => '/v1/admin/users' as const;

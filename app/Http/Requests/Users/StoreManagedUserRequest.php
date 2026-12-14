@@ -9,7 +9,7 @@ use Closure;
 use Illuminate\Validation\Rules\Enum as EnumRule;
 use SanderMuller\FluentValidation\FluentRule;
 
-final class StoreManagedUserRequest extends ManagedUserNameRequest
+final class StoreManagedUserRequest extends ManagedUserRequest
 {
     public function rules(): array
     {

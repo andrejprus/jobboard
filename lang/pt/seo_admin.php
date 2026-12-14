@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'before' => 'Antes',
+    'after' => 'Depois',
+    'all_sections' => 'Todas as secções SEO',
+    'all_checks' => 'Todas as verificações',
     'title' => 'Gestão de SEO',
     'description' => 'Faça a gestão de metadados de pesquisa, páginas de destino e redirecionamentos no mesmo espaço.',
     'saved' => 'Alterações de SEO guardadas.',

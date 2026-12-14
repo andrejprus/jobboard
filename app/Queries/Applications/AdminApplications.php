@@ -14,8 +14,8 @@ final class AdminApplications
 {
     public const int HISTORY_LIMIT = 25;
 
-    /** @return LengthAwarePaginator<int, Application> */
-    public function page(array $filters, int $pageSize, ?ApplicationStatus $status): LengthAwarePaginator
+    /** @return array{LengthAwarePaginator<int, Application>,array<string,int>} */
+    public function page(array $filters, int $pageSize, ?ApplicationStatus $status): array
     {
         $hasCases = Schema::hasTable((new RecruitmentCase)->getTable());
         $query = $this->records($hasCases);
@@ -24,15 +24,29 @@ final class AdminApplications
             $query->whereHas('job', fn (Builder $q) => $q->where('company_id', $company));
         }
 
+        $counts = ['all' => (clone $query)->count()];
+        foreach ([...ApplicationStatus::PIPELINE, ApplicationStatus::Withdrawn] as $choice) {
+            $subset = clone $query;
+            $this->filterStatus($subset, $choice, $hasCases);
+            $counts[$choice->value] = $subset->count();
+        }
         if ($status !== null) {
-            $query->where(fn (Builder $selection) => $selection
-                ->where(fn (Builder $effective) => $effective->whereNull('withdrawn_at')->whereRecruitmentStatuses([$status], $hasCases))
-                ->when($status === ApplicationStatus::Withdrawn, fn (Builder $withdrawn) => $withdrawn->orWhereNotNull('withdrawn_at')));
+            $this->filterStatus($query, $status, $hasCases);
         }
 
-        return $query->latest((new Application)->qualifyColumn('created_at'))->latest((new Application)->qualifyColumn('id'))->paginate($pageSize, page: (int) ($filters['page'] ?? 1))
+        $page = $query->latest((new Application)->qualifyColumn('created_at'))->latest((new Application)->qualifyColumn('id'))->paginate($pageSize, page: (int) ($filters['page'] ?? 1), total: $counts[$status->value ?? 'all'])
             ->through(fn (Application $application) => $application
                 ->setAttribute('api_has_resume', ApplicationDocuments::isResumePath((string) $application->resume_path)));
+
+        return [$page, $counts];
+    }
+
+    /** @param Builder<Application> $query */
+    private function filterStatus(Builder $query, ApplicationStatus $status, bool $hasCases): void
+    {
+        $query->where(fn (Builder $selection) => $selection
+            ->where(fn (Builder $effective) => $effective->whereNull('withdrawn_at')->whereRecruitmentStatuses([$status], $hasCases))
+            ->when($status === ApplicationStatus::Withdrawn, fn (Builder $withdrawn) => $withdrawn->orWhereNotNull('withdrawn_at')));
     }
 
     public function details(int $id): Application

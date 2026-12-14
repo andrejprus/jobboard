@@ -6,7 +6,7 @@ defineProps<{ name: string; avatar?: string | null; label?: string; detail?: str
 
 <template>
   <span class="flex items-center gap-2">
-    <UiAvatar :name="name" :src="avatar" :size="32" decorative />
+    <UiAvatar :name="name" :src="avatar" :size="32" load-when-visible decorative />
     <span class="min-w-0 wrap-anywhere">
       {{ label ?? name }}
       <span v-if="detail !== undefined" class="block text-xs text-secondary">{{ detail }}</span>

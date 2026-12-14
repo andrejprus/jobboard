@@ -14,6 +14,7 @@ Route::middleware('can:admin.companies')->group(function () {
     Route::middleware('can:admin.users.roles')->group(function () {
         Route::post('/companies', [CompanyController::class, 'store'])->name('companies.store');
         Route::put('/companies/{company}', [CompanyController::class, 'replace'])->where(RouteId::constraints('company'))->name('companies.replace');
+        Route::delete('/companies/{company}/review', [CompanyController::class, 'destroyReview'])->where(RouteId::constraints('company'))->name('companies.review.destroy');
         Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])->where(RouteId::constraints('company'))->name('companies.destroy');
     });
 });

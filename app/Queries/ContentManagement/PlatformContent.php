@@ -2,10 +2,13 @@
 
 namespace App\Queries\ContentManagement;
 
+use App\Filters\BooleanSearch;
 use App\Models\ContentManagement\EditorialPublication;
 use App\Models\Localization\ManagedLocale;
 use App\Services\Localization\ManagedLanguage;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
 use stdClass;
 
 final class PlatformContent
@@ -15,9 +18,40 @@ final class PlatformContent
     public function __construct(private readonly ManagedLanguage $languages) {}
 
     /** @return LengthAwarePaginator<int, stdClass> */
-    public function paginate(int $page): LengthAwarePaginator
+    public function paginate(int $page, array $filters = []): LengthAwarePaginator
     {
-        return EditorialPublication::query()->orderBy('slug')->orderBy('locale')->paginate(20, page: $page)
+        $query = EditorialPublication::query();
+        if (isset($filters['q'])) {
+            $query->where(function (Builder $matches) use ($filters): void {
+                foreach (['title', 'slug', 'locale', 'body'] as $column) {
+                    BooleanSearch::whereContains($matches, $column, $filters['q'], 'or');
+                }
+                if (ctype_digit($filters['q'])) {
+                    $matches->orWhere($matches->getModel()->getKeyName(), (int) $filters['q']);
+                }
+            });
+        }
+        foreach (['id', 'locale'] as $column) {
+            if (isset($filters[$column])) {
+                $query->where($column, $filters[$column]);
+            }
+        }
+        foreach (['title', 'slug', 'body'] as $column) {
+            if (isset($filters[$column])) {
+                BooleanSearch::whereContains($query, $column, $filters[$column]);
+            }
+        }
+        foreach (['created_at', 'published_at', 'updated_at'] as $column) {
+            if (isset($filters[$column])) {
+                $start = Carbon::parse($filters[$column])->startOfDay();
+                $query->where($column, '>=', $start)->where($column, '<', $start->copy()->addDay());
+            }
+        }
+        if (isset($filters['status'])) {
+            $query->whereNull('published_at', not: $filters['status'] === 'published');
+        }
+
+        return $query->orderBy('slug')->orderBy('locale')->paginate(20, page: $page)
             ->through(static fn (EditorialPublication $publication): stdClass => (object) $publication->getRawOriginal());
     }
 

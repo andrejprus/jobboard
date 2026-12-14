@@ -4,6 +4,11 @@
         "sections": {
             "mobile": [
                 {
+                    "id": "android-release-27",
+                    "icon": "smartphone",
+                    "text": "Įdiekite „Android“ programėlės 2.7 versiją. Telefone patogiau pasirinksite sąrašo skirtuką, redaguosite įrašus ir pasieksite išsaugojimo mygtuką. Pradžios puslapyje patarimai išdėstyti vienas po kitu."
+                },
+                {
                     "id": "android-release-26",
                     "icon": "smartphone",
                     "text": "Įdiekite „Android“ programėlės 2.6 versiją. Telefone geografijos žinyne patogiau pasieksite vietovės redagavimo mygtuką. Slinkdami formą matysite išsaugojimo mygtuką."

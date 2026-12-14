@@ -29,6 +29,11 @@ final class AdminCandidateCatalog
         return $this->query($filters)->paginate($pageSize, page: $page)->through($this->prepare(...));
     }
 
+    public function ensureCandidate(int $candidate): void
+    {
+        User::query()->candidates()->whereNull('account_deleted_at')->findOrFail($candidate);
+    }
+
     public function details(int $candidate): array
     {
         $user = $this->query([])->whereKey($candidate)->firstOrFail();
@@ -39,6 +44,8 @@ final class AdminCandidateCatalog
     private function prepare(User $candidate): User
     {
         $profile = json_decode($candidate->profile_data ?? '{}', true, flags: JSON_THROW_ON_ERROR);
+        $candidate->setAttribute('has_admin_avatar', $candidate->account_deleted_at === null
+            && ($candidate->avatar_asset_id || isset($profile['avatar_path'], $profile['avatar_mime'])));
         $settings = $candidate->settings->data ?? [];
         $entryTypes = [];
         foreach (ProfileEntryType::cases() as $type) {

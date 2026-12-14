@@ -17,7 +17,9 @@ final class ApplicationController
         $filters = $request->validated();
         $status = isset($filters['status']) ? ApplicationStatus::from($filters['status']) : null;
 
-        return ApplicationAdminResource::collection($applications->page($filters, $request->pageSize(), $status)->appends($filters));
+        [$page, $counts] = $applications->page($filters, $request->pageSize(), $status);
+
+        return ApplicationAdminResource::collection($page->appends($filters))->additional(['meta' => ['status_counts' => $counts]]);
     }
 
     public function show(int $application, AdminApplications $applications): JsonResponse

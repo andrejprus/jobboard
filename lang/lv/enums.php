@@ -277,6 +277,7 @@ return [
         'offers_approve' => ['label' => 'Darba piedāvājumi · Apstiprināšana'],
     ],
     'company_review_action' => [
+        'review' => ['label' => 'Rediģēt pārbaudi'],
         'verify' => ['label' => 'Pārbaudīt'],
         'reject' => ['label' => 'Noraidīt'],
         'request_documents' => ['label' => 'Pieprasīt dokumentus'],

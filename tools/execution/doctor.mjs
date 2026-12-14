@@ -7,7 +7,7 @@ import { gates, npm, php, phpTest, project, taxonomyChecks, verify } from './qua
 
 class InputError extends Error {}
 
-const javascript = /^(?:(?:resources\/js|tests\/(?:js|visual|visual-routes|e2e))\/.+\.(?:[cm]?js|ts|vue)|tools\/.+\.mjs|[^/]+\.config\.[cm]?js|public\/(?:pwa\/offline|service-worker)\.js)$/u;
+const javascript = /^(?:(?:resources\/js|tests\/(?:js|visual|visual-routes|e2e))\/.+\.(?:[cm]?js|ts|vue)|tools\/.+\.mjs|[^/]+\.config\.[cm]?js|public\/service-worker\.js)$/u;
 const styles = /^(?:resources\/(?:scss|pwa)\/.+|tests\/visual\/screenshot)\.scss$/u;
 const backend = /^(?:(?:app|bootstrap|config|database|lang|routes|tests|tools)\/.+\.php|artisan|public\/index\.php|rector\.php)$/u;
 const protectedFile = /^(?:database\/migrations|resources\/js\/generated|tools\/deployment)\/|^database\/data\/icons\/reference-categories\.php$|(?:\.generated\.|\.min\.)/u;

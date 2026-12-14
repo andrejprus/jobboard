@@ -3,7 +3,7 @@ import { readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { compileAsync } from 'sass-embedded';
 
-// The service worker and the offline HTML need these same stable public URLs.
+// The site and HTTP error pages share stable font and illustration URLs.
 export const pwaAssets = [
     '/pwa/fonts/MedeoSans.woff2',
     '/pwa/fonts/MedeoSans-Italic.woff2',
@@ -18,7 +18,7 @@ export async function assertPwaAssets(root = new URL('../../public/', import.met
     }
 }
 
-const sources = ['medeo', 'offline'].map((name) => ({
+const sources = ['medeo', 'recovery'].map((name) => ({
     source: fileURLToPath(new URL(`../../resources/pwa/${name}.scss`, import.meta.url)),
     output: fileURLToPath(new URL(`../../public/pwa/${name}.css`, import.meta.url)),
 }));

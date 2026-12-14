@@ -18,25 +18,59 @@ use Illuminate\Support\Facades\Schema;
 
 final class AdminUsers
 {
-    public function paginate(array $filters, int $pageSize, int $page): LengthAwarePaginator
+    /** @return array{records: LengthAwarePaginator<int, User>, role_counts: array<string, int>} */
+    public function paginate(array $filters, int $pageSize, int $page): array
     {
-        return $this->catalog($filters)->paginate($pageSize, page: $page);
+        $selected = $filters['role'] ?? null;
+        unset($filters['role']);
+        $base = $this->catalog($filters);
+        $counts = [];
+        foreach (Cabinet::cases() as $role) {
+            $counts[$role->value] = $this->byRole(clone $base, $role)->count();
+        }
+        // The account schema requires a role. Admins have a stored role too, but belong to just one cabinet.
+        $counts = ['all' => array_sum($counts), ...$counts];
+        $records = $this->byRole($base, $selected === null ? null : Cabinet::from($selected))
+            ->paginate($pageSize, page: $page, total: $counts[$selected ?? 'all']);
+
+        return ['records' => $records, 'role_counts' => $counts];
     }
 
+    /**
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    private function byRole(Builder $query, ?Cabinet $role): Builder
+    {
+        return match ($role) {
+            Cabinet::Candidate => $query->candidates(),
+            Cabinet::Employer => $query->employers(),
+            Cabinet::Admin => $query->where('is_admin', true),
+            null => $query,
+        };
+    }
+
+    /** @return Builder<User> */
     public function catalog(array $filters): Builder
     {
         $query = User::query()->withCount(['applications', 'reports', 'administrativeActions', 'ownedJobs as jobs_count']);
 
         if (Schema::hasTable((new Profile)->getTable())) {
             $query->withAggregate('careerProfile as profile_data', 'data');
-            foreach (['country', 'locale'] as $field) {
-                if (isset($filters[$field])) {
-                    $query->whereRelation('careerProfile', 'data->'.$field, $filters[$field]);
-                }
+            if (isset($filters['locale'])) {
+                $query->where(fn (Builder $q) => $q->where('preferred_locale', $filters['locale'])
+                    ->orWhere(fn (Builder $legacy) => $legacy->candidates()->whereNull('preferred_locale')
+                        ->whereRelation('careerProfile', 'data->locale', $filters['locale'])));
+            }
+            if (isset($filters['country'])) {
+                $query->where(fn (Builder $q) => $q->where('country_code', strtoupper($filters['country']))
+                    ->orWhere(fn (Builder $profile) => $profile->candidates()
+                        ->whereRelation('careerProfile', 'data->country', $filters['country'])));
             }
         }
 
-        if ($search = $filters['search'] ?? null) {
+        if (isset($filters['search']) && $filters['search'] !== '') {
+            $search = $filters['search'];
             $query->where(function (Builder $q) use ($search) {
                 BooleanSearch::whereContains($q, $q->qualifyColumn('name'), $search);
                 BooleanSearch::whereContains($q, $q->qualifyColumn('email'), $search, 'or');
@@ -46,16 +80,11 @@ final class AdminUsers
             });
         }
 
-        match (isset($filters['role']) ? Cabinet::from($filters['role']) : null) {
-            Cabinet::Candidate => $query->candidates(),
-            Cabinet::Employer => $query->employers(),
-            Cabinet::Admin => $query->where('is_admin', true),
-            default => null,
-        };
+        $this->byRole($query, isset($filters['role']) ? Cabinet::from($filters['role']) : null);
 
         match (isset($filters['status']) ? AccountStatus::tryFrom($filters['status']) : null) {
-            AccountStatus::Active => $query->whereNull('blocked_at'),
-            AccountStatus::Blocked => $query->whereNotNull('blocked_at'),
+            AccountStatus::Active => $query->accountAvailable(),
+            AccountStatus::Blocked => $query->where(fn (Builder $q) => $q->whereNotNull('blocked_at')->orWhereNotNull('account_deleted_at')),
             default => null,
         };
 

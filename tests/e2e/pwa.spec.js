@@ -7,9 +7,15 @@ const network = test.extend({
     connection: async ({ baseURL }, use) => {
         const upstream = new URL(baseURL);
         let connected = true;
+        let legacy = true;
         const proxy = createServer((incoming, outgoing) => {
             if (!connected) {
                 outgoing.destroy();
+                return;
+            }
+            if (legacy && incoming.url === '/service-worker.js') {
+                outgoing.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' });
+                outgoing.end("self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));");
                 return;
             }
             const forward = request({
@@ -27,6 +33,7 @@ const network = test.extend({
         try {
             await use({
                 origin: `http://127.0.0.1:${proxy.address().port}`,
+                switchToCurrentRelease: () => { legacy = false; },
                 setOnline: (value) => { connected = value; },
             });
         } finally {
@@ -36,18 +43,12 @@ const network = test.extend({
     },
 });
 
-network('registers an installable app whose offline cache contains only the public snapshot and fallback', async ({ connection, context, page, browserName }) => {
-    const url = (path) => new URL(path, connection.origin).href;
-    // A user opened the public snapshot with the previous service worker.
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto(url('/pwa/jobs'));
-    await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'only light');
-    await expect(page.locator('html')).toHaveCSS('color-scheme', 'light only');
-    await page.evaluate(async () => {
-        const cache = await caches.open('jobboard-pwa-v3');
-        await cache.put('/pwa/jobs', await fetch('/pwa/jobs'));
-    });
-    expect((await page.goto(url('/jobs'))).ok()).toBe(true);
+network('retires old workers and only their caches, with no replacement page when disconnected', async ({ connection, page }) => {
+    const url = path => new URL(path, connection.origin).href;
+    await page.goto(url('/jobs'));
+    await expect(page.locator('footer')).toBeVisible();
+    await expect(page.locator('meta[name="pwa-connection-url"], a[href^="/pwa/"]')).toHaveCount(0);
+    expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
     await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/manifest.webmanifest');
     await expect(page.locator('link[rel=apple-touch-icon]')).toHaveAttribute('href', '/pwa/apple-touch-icon.png');
     const manifestResponse = await page.request.get(url('/manifest.webmanifest'));
@@ -60,54 +61,33 @@ network('registers an installable app whose offline cache contains only the publ
         expect.objectContaining({ sizes: '512x512', purpose: 'maskable' }),
     ]));
 
-    await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
-    expect(await page.evaluate(async () =>
-        (await caches.match('/pwa/jobs', { cacheName: 'jobboard-pwa-v6' }))?.headers.get('X-JobBoard-Pwa'),
-    )).toBe('jobs-v1');
-    if (browserName === 'chromium') {
-        const devTools = await context.newCDPSession(page);
-        await expect.poll(async () => (await devTools.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([]);
-        await devTools.detach();
-    }
-
-    await page.getByRole('link', { name: 'Offline vacancies', exact: true }).click();
-    await expect(page).toHaveURL(url('/pwa/jobs'));
-    await expect(page.getByRole('heading', { name: 'Snapshot of published vacancies' })).toBeVisible();
-    await expect(page.locator('[data-pwa-snapshot-time]')).toBeVisible();
-    await expect.poll(() => page.evaluate(async () => {
-        const key = (await caches.keys()).find((name) => name.startsWith('jobboard-pwa-'));
-        return (await (await caches.open(key)).keys()).map((entry) => new URL(entry.url).pathname).sort();
-    })).toEqual(['/pwa/fonts/MedeoMono.woff2', '/pwa/fonts/MedeoSans-Italic.woff2', '/pwa/fonts/MedeoSans.woff2', '/pwa/jobs', '/pwa/medeo.css', '/pwa/offline', '/pwa/offline.css', '/pwa/offline.js', '/pwa/wayfinder.svg']);
-
-    connection.setOnline(false);
-    await page.goto(url('/jobs'));
-    await expect(page.getByRole('heading', { name: 'Snapshot of published vacancies' })).toBeVisible();
-    await expect(page.getByText('This list may be out of date.', { exact: false })).toBeVisible();
-    await page.goto(url('/employer'));
-    await expect(page.getByRole('heading', { name: 'You’re offline' })).toBeVisible();
-    const authenticatedApi = await page.evaluate(async () => {
-        try {
-            await fetch('/api/user');
-            return 'received a response';
-        } catch {
-            return 'network unavailable';
-        }
-    });
-    expect(authenticatedApi).toBe('network unavailable');
-
     await page.evaluate(async () => {
-        const key = (await caches.keys()).find((name) => name.startsWith('jobboard-pwa-'));
-        const cache = await caches.open(key);
-        const previous = await cache.match('/pwa/jobs');
-        const headers = new Headers(previous.headers);
-        headers.set('X-JobBoard-Snapshot-Expiry', new Date(0).toISOString());
-        await cache.put('/pwa/jobs', new Response(await previous.text(), { headers }));
+        for (const name of ['jobboard-pwa-v3', 'jobboard-pwa-v6', 'unrelated']) {
+            const cache = await caches.open(name);
+            await cache.put('/pwa/jobs', new Response('previous listing'));
+        }
+        await navigator.serviceWorker.register('/service-worker.js');
+        await navigator.serviceWorker.ready;
     });
-    await page.goto(url('/jobs'));
-    await expect(page.getByRole('heading', { name: 'You’re offline' })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+    connection.switchToCurrentRelease();
+    await page.reload();
+    await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
+    await expect.poll(() => page.evaluate(() => caches.keys())).toEqual(['unrelated']);
+    await page.goto(url('/companies'));
+    expect(await page.evaluate(() => navigator.serviceWorker.controller)).toBeNull();
+    await expect(page.getByTestId('company-directory-card').first()).toBeVisible();
+    for (const path of ['/pwa/jobs', '/pwa/offline', '/pwa/offline.js', '/pwa/offline.css']) {
+        expect((await page.request.get(url(path))).status()).toBe(404);
+    }
+    const disconnectedTab = await page.context().newPage();
+    connection.setOnline(false);
+    await expect(disconnectedTab.goto(url('/jobs'))).rejects.toThrow();
+    await disconnectedTab.close();
     connection.setOnline(true);
-    await page.getByRole('button', { name: 'Retry' }).click();
-    await expect(page.getByRole('link', { name: 'Offline vacancies', exact: true })).toBeVisible();
+    expect((await page.goto(url('/jobs'))).ok()).toBe(true);
+    await expect(page.locator('footer')).toBeVisible();
+    expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
 });
 
 test('sign-out removes the local account offline and waits for an actual server acknowledgment', async ({ context, page }) => {
@@ -122,7 +102,7 @@ test('sign-out removes the local account offline and waits for an actual server 
     await expect(otherAccountMenu).toBeVisible();
     expect(await page.evaluate(async () => (await fetch('/api/user', { headers: { Accept: 'application/json' } })).status)).toBe(200);
     await context.setOffline(true);
-    await expect(connection).toContainText('You’re offline');
+    await expect(connection).toHaveCount(0);
     await accountMenu.click();
     await page.getByRole('menuitem', { name: 'Log out' }).click();
     await expect(accountMenu).toHaveCount(0);

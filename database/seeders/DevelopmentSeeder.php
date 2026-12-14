@@ -27,7 +27,7 @@ final class DevelopmentSeeder extends Seeder
         DB::transaction($this->seedFixtures(...), attempts: 3);
         $this->call([
             UsersSeeder::class, HiringScenarioSeeder::class, DevelopmentMediaSeeder::class, CompaniesSeeder::class,
-            RecruitmentDocumentsSeeder::class,
+            RecruitmentDocumentsSeeder::class, ModerationSeeder::class,
         ]);
     }
 

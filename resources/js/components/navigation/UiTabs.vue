@@ -2,7 +2,7 @@
 import UiButton from '@/components/ui/UiButton.vue';
 import { useLanguageStore } from '@/stores/language';
 import UiIcon from '@/components/icons/UiIcon.vue';
-import { computed, nextTick, ref, useId, watch } from 'vue';
+import { computed, nextTick, ref, useId, useSlots, watch } from 'vue';
 
 const { text: t } = useLanguageStore();
 const props = defineProps({
@@ -26,7 +26,8 @@ const tabStop = computed(() => enabled.value.find((item) => item.id === focused.
 watch(active, (value) => { focused.value = value; }, { immediate: true });
 
 const tabId = (item) => `${id}-tab-${props.items.indexOf(item)}`;
-const panelId = (item) => `${id}-panel-${props.items.indexOf(item)}`;
+const slots = useSlots();
+const panelId = (item) => slots.shared ? id + '-shared' : `${id}-panel-${props.items.indexOf(item)}`;
 
 function select(item) {
     if (props.disabled || item.disabled || item.id === active.value) return;
@@ -69,10 +70,16 @@ function keydown(event, item) {
       </UiButton>
     </div>
     <div class="ui-tab-panels">
+      <div v-if="$slots.shared" :id="id + '-shared'" class="ui-tab-panel" role="tabpanel"
+        :aria-labelledby="id + '-tab-' + items.findIndex(item => item.id === active)" tabindex="0">
+        <slot name="shared" />
+      </div>
+      <template v-else>
       <div v-for="item in items" v-show="item.id === active" :id="panelId(item)" :key="item.id" class="ui-tab-panel" role="tabpanel"
         :aria-labelledby="tabId(item)" tabindex="0">
         <slot :name="item.id" :item="item"><slot name="panel" :item="item">{{ item.content }}</slot></slot>
       </div>
+      </template>
     </div>
   </div>
 </template>

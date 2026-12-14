@@ -27,10 +27,10 @@ afterEach(() => vi.unstubAllEnvs());
 
 const texts = (wrapper, selector) => wrapper.findAll(selector).map((el) => el.text());
 const itemLabel = (item) => item.labelKey ? messages[item.labelKey] : item.label;
-const labelsOf = (nav) => nav.flatMap((s) => s.items.map(itemLabel));
-const readySectionsOf = (nav) => nav.filter((s) => (s.label || s.labelKey) && s.items.some((i) => i.status === 'ready')).map(itemLabel);
+const labelsOf = (nav) => nav.flatMap((s) => s.items.filter(item => !item.hidden).map(itemLabel));
+const readySectionsOf = (nav) => nav.filter((s) => (s.label || s.labelKey) && s.items.some((i) => !i.hidden && i.status === 'ready')).map(itemLabel);
 const withoutEmployerOnboarding = (nav) => nav.map((section) => ({ ...section, items: section.items.filter((item) => item.id !== 'onboarding') }));
-const readyLabelsOf = (nav) => nav.flatMap((s) => s.items.filter((i) => i.status === 'ready').map(itemLabel));
+const readyLabelsOf = (nav) => nav.flatMap((s) => s.items.filter((i) => !i.hidden && i.status === 'ready').map(itemLabel));
 const keydown = (key, init = {}) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }));
 
 // mount one layout directly (with slots) at a path of its cabinet
@@ -58,6 +58,7 @@ describe('AdminLayout', () => {
         const { wrapper } = await open();
         expect(texts(wrapper, '[data-test="admin-sidebar"] [data-section] h2')).toEqual(['Overview', 'Control', 'Quality & Trust', 'Languages and translations', 'Insight & Security', 'Platform']);
         expect(texts(wrapper, '[data-test="admin-sidebar"] nav a[data-item]').map((t) => t.replace('Soon', '').trim())).toEqual(labelsOf(adminNav));
+        expect(wrapper.find('[data-item="avatar-media"]').exists()).toBe(false);
         // planned items carry the badge, ready ones do not
         const soon = wrapper.findAll('[data-test="soon-badge"]');
         expect(soon.length).toBe(adminNav.flatMap((s) => s.items).filter((i) => i.status === 'planned').length);

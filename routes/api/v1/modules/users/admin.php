@@ -8,6 +8,8 @@ Route::get('/users', [UserController::class, 'index'])->middleware('can:admin.us
 
 Route::middleware(['can:admin.users', 'can:admin.users.roles'])->group(function () {
     Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::post('/users/{user}/profile', [UserController::class, 'profile'])->where(RouteId::constraints('user'))
+        ->middleware('can:admin.pii')->name('users.profile');
     Route::put('/users/{user}', [UserController::class, 'replace'])->where(RouteId::constraints('user'))->name('users.replace');
 });
 

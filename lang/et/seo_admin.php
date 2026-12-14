@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'before' => 'Enne',
+    'after' => 'Pärast',
+    'all_sections' => 'Kõik SEO jaotised',
+    'all_checks' => 'Kõik kontrollid',
     'title' => 'SEO haldus',
     'description' => 'Halda otsingu metaandmeid, sihtlehti ja ümbersuunamisi ühes töökohas.',
     'saved' => 'SEO muudatused on salvestatud.',

@@ -6,6 +6,11 @@ test('home search, vacancy list and footer align with the public navigation', as
     await page.goto('/');
     const form = page.locator('.home-hero form');
     await expect(form).toBeVisible();
+    await expect(page.locator('.home-guides article')).toHaveCount(2);
+    await expect(page.locator('.home-guides a')).toHaveAttribute('href', '/faq');
+    for (const role of ['candidate', 'employer']) {
+        await expect(page.locator('[aria-labelledby="home-' + role + '"] a')).toHaveAttribute('href', '/register/' + role);
+    }
     for (const width of [390, 768, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
         const bounds = await page.evaluate(() => {
@@ -33,6 +38,8 @@ test('home search, vacancy list and footer align with the public navigation', as
 
 test('active locales render the home search at 320 pixels', { tag: '@public-locale-sweep' }, async ({ page }) => {
     await checkPublicLocales(page, '/', 'home.title', async (page, catalog) => {
+        await expect(page.locator('#home-guides')).toHaveText(catalog['home.guides']);
+        await expect(page.locator('.home-tip h3')).toHaveText([catalog['home.guides.resumeTitle'], catalog['home.guides.jobTitle']]);
         const search = page.getByRole('form', { name: catalog['home.search.form'] });
         await expect(search.getByLabel(catalog['home.search.keyword'])).toBeVisible();
         await expect(search.getByRole('button', { name: catalog['navigation.browseJobs'] })).toBeVisible();

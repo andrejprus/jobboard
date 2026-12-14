@@ -208,7 +208,7 @@ watch(() => props.row, (row) => {
 </script>
 
 <template>
-  <UiModal open size="lg" :title="t('admin.translations.editor')" :busy="busy" :close-on-backdrop="false" @close="requestClose">
+  <UiModal open scrollable editor-icon="languages" size="lg" :title="t('admin.translations.editor')" :busy="busy" :close-on-backdrop="false" @close="requestClose">
     <div ref="editor" class="space-y-4" data-test="translation-editor" @keydown="shortcuts">
       <div class="flex flex-wrap items-center gap-3">
         <bdi class="min-w-0 break-all text-sm text-secondary">{{ record.key }}</bdi>

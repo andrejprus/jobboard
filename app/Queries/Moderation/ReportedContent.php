@@ -18,6 +18,17 @@ final class ReportedContent
     }
 
     /** @return array{Report, array} */
+    /** @return array<string,int> */
+    public function counts(): array
+    {
+        $counts = [];
+        foreach (ReportStatus::cases() as $status) {
+            $counts[$status->value] = Report::query()->where('status', $status)->count();
+        }
+
+        return ['all' => array_sum($counts), ...$counts];
+    }
+
     public function detail(Report $report): array
     {
         $record = $this->query()->whereKey($report->id)->firstOrFail();

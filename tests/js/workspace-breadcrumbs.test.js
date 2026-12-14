@@ -34,13 +34,13 @@ describe('workspace trails', () => {
             it(name + ' uses loaded translations, local icons and named parents', () => {
                 const route = router.resolve({ name, params: path.includes(':id') ? { id: 582 } : {} });
                 const groups = routeLanguageGroups(route);
-                const items = workspaceBreadcrumbs(route, { sections }, keys);
+                const items = workspaceBreadcrumbs(route, { sections, navSections: menus[cabinet] }, keys);
                 expect(items).toHaveLength(!path ? 1 : meta?.detail ? 3 : 2);
                 expect(items[0].label).toBe(CABINET_LABEL_KEYS[cabinet]);
                 expect(items.at(-1)).not.toHaveProperty('to');
                 expect(items.at(-1).label).not.toBe('errors.workspaceUnavailable');
                 if (path && !meta?.detail) {
-                    const navItem = sections.flatMap(section => section.items).find(entry => entry.to === route.path);
+                    const navItem = menus[cabinet].flatMap(section => section.items).find(entry => entry.to === route.path);
                     expect(items.at(-1)).toEqual({ label: navItem.labelKey, icon: navItem.icon });
                 }
                 for (const item of items.slice(0, -1)) {

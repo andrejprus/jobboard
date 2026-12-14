@@ -21,7 +21,7 @@
     "{appName} używa plików cookie i pamięci przeglądarki do działania strony i zapamiętywania wyborów.",
     ["Sesja i bezpieczeństwo", "Plik cookie sesji utrzymuje zalogowanie i powiązanie żądań z sesją. XSRF-TOKEN chroni formularze i zmiany konta przed sfałszowanymi żądaniami. Pliki wygasają według ustawień witryny. Zablokowanie ich może uniemożliwić logowanie lub wysyłanie formularzy."],
     ["Język i ustawienia wyglądu", "Włączone zapamiętywanie przechowuje język na kolejne wizyty. Po wyłączeniu język pozostaje w sesji bieżącej karty. Niektóre tabele konta też zapisują układ na tym urządzeniu. Poniżej można zmienić zapamiętywanie języka. Plik cookie jobboard_locale_memory zapamiętuje przez maksymalnie rok decyzję o wyłączeniu pamięci języka. Ponowne włączenie usuwa ten plik. Klucz jobboard-locale przechowuje kod języka w przeglądarce."],
-    ["Pliki offline i czyszczenie", "Jeśli dostępny jest tryb offline, przeglądarka może przechować publiczne podglądy ofert oraz pliki aplikacji. W ustawieniach przeglądarki usuniesz pliki cookie, preferencje i dane offline. Może być konieczne ponowne logowanie i ustawienie preferencji. Konto {appName} pozostaje."]
+    ["Usuwanie danych przeglądarki", "W ustawieniach witryny w przeglądarce możesz usunąć pliki cookie i zapisane preferencje. Może być konieczne ponowne zalogowanie się i wybranie ustawień. Twoje konto w serwisie {appName} zostanie zachowane."]
   ],
   "accessibility": [
     "Deklaracja dostępności",

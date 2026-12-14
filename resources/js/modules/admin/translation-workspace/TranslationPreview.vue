@@ -98,7 +98,8 @@ watch(() => props.row.key, () => {
     </fieldset>
     <div class="w-full min-w-0 rounded-lg border border-subtle bg-surface p-4" :class="width === 'compact' ? 'max-w-xs' : 'max-w-none'"
       :lang="row.locale" :dir="direction" data-test="translation-preview-surface">
-      <span v-if="context === 'button'" class="ui-button inline-flex items-center gap-2 whitespace-normal wrap-anywhere"><UiIcon name="view" decorative />{{ display }}</span>
+      <UiButton v-if="context === 'button'" icon="view" aria-haspopup="dialog" class="max-w-full whitespace-normal wrap-anywhere"
+        @click="showDialog">{{ display }}</UiButton>
       <FormField icon="languages" v-else-if="context === 'field'" id="translation-preview-control" :label="display" readonly><FormInput /></FormField>
       <UiBadge v-else-if="context === 'badge'" :variant="statusTone(row.status)"><span class="wrap-anywhere">{{ display }}</span></UiBadge>
       <span v-else-if="context === 'navigation'" class="wrap-anywhere text-info underline">{{ display }}</span>
@@ -112,11 +113,11 @@ watch(() => props.row.key, () => {
       <div v-else-if="context === 'dialog'" class="space-y-3">
         <p class="whitespace-pre-wrap wrap-anywhere">{{ display }}</p>
         <UiButton icon="view" variant="secondary" @click="showDialog">{{ t('common.ui.open') }}</UiButton>
-        <UiModal :open="dialog" :title="t('admin.translations.previewDialog')" :size="width === 'compact' ? 'sm' : 'md'" @close="dialog = false">
-          <p :lang="row.locale" :dir="direction" class="whitespace-pre-wrap wrap-anywhere">{{ display }}</p>
-        </UiModal>
       </div>
       <p v-else class="whitespace-pre-wrap wrap-anywhere">{{ display }}</p>
+      <UiModal :open="dialog" :title="t('admin.translations.previewDialog')" :size="width === 'compact' ? 'sm' : 'md'" @close="dialog = false">
+        <p :lang="row.locale" :dir="direction" class="whitespace-pre-wrap wrap-anywhere">{{ display }}</p>
+      </UiModal>
     </div>
   </div>
 </template>

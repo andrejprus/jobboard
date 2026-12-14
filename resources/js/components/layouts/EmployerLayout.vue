@@ -39,12 +39,13 @@ const sections = computed(() => visibleNav(navSections.map((section) => ({
         && (item.companyAbilities?.every(canCompany) ?? true)),
 })), { can: auth.can }));
 const shortcuts = computed(() => Object.fromEntries(sections.value.flatMap(({ items }) => items.map((item) => [item.id, item]))));
-const { companies, defaultCompanyId } = useCompanyMemberships();
+const { companies, defaultCompanyId, loading: membershipsLoading } = useCompanyMemberships();
 const selectedCompany = computed(() => companies.value.find((company) => String(company.id) === String(route.query.company_id ?? defaultCompanyId.value)));
 const indicators = useWorkspaceIndicators('employer', selectedCompany);
 const canCompany = (ability) => selectedCompany.value?.abilities?.includes(ability) ?? false;
 const canPublish = computed(() => selectedCompany.value?.can_create_jobs === true);
 provide('selectedEmployerCompany', selectedCompany);
+provide('employerMembershipsLoading', membershipsLoading);
 const companyName = computed(() => selectedCompany.value?.name ?? language.text('navigation.company', copy.value.layout.noCompany));
 const companyRoute = (path) => ({ path, query: route.query.company_id ? { company_id: route.query.company_id } : {} });
 

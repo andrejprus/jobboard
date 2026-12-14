@@ -277,6 +277,7 @@ return [
         'offers_approve' => ['label' => 'Stellenangebote · Genehmigung'],
     ],
     'company_review_action' => [
+        'review' => ['label' => 'Prüfung bearbeiten'],
         'verify' => ['label' => 'Verifizieren'],
         'reject' => ['label' => 'Ablehnen'],
         'request_documents' => ['label' => 'Unterlagen anfordern'],

@@ -1,5 +1,5 @@
 <script setup>
-defineProps(['initialPublication', 'publicSettings', 'pageTitle', 'pageDescription', 'canonicalUrl', 'seoMetadata', 'knownImageSize', 'jobPosting', 'alternateLocales', 'robotsDirective', 'noIndex', 'recovery', 'publicEntry', 'publicLanguages', 'emailVerificationComplete', 'staticPublicPage', 'directoryBootstrap', 'androidRelease', 'portalLabels', 'portalHeader', 'portalLang', 'publicContent', 'registrationRoles', 'registrationReturn', 'portalPage', 'historyLabels', 'workspacePage']);
+defineProps(['initialCompanies', 'initialPublication', 'publicSettings', 'pageTitle', 'pageDescription', 'canonicalUrl', 'seoMetadata', 'knownImageSize', 'jobPosting', 'alternateLocales', 'robotsDirective', 'noIndex', 'recovery', 'publicEntry', 'publicLanguages', 'emailVerificationComplete', 'staticPublicPage', 'directoryBootstrap', 'androidRelease', 'portalLabels', 'portalHeader', 'portalLang', 'publicContent', 'registrationRoles', 'registrationReturn', 'portalPage', 'historyLabels', 'workspacePage']);
 </script>
 
 <template>
@@ -11,20 +11,19 @@ defineProps(['initialPublication', 'publicSettings', 'pageTitle', 'pageDescripti
       <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
       <link rel="manifest" :href="route('web.pwa.manifest')" />
       <link rel="apple-touch-icon" sizes="180x180" href="/pwa/apple-touch-icon.png" />
-      <meta name="pwa-connection-url" :content="route('web.pwa.offline')" />
       <meta v-if="androidRelease" name="android-release" :content="androidRelease.url" :data-version="androidRelease.version" :data-bytes="androidRelease.bytes" />
       <meta name="theme-color" content="#2563eb" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
       <AppMetadata :title="pageTitle ?? appName()" :description="pageDescription" :canonical-url="canonicalUrl"
         :seo-metadata="seoMetadata" :known-image-size="knownImageSize" :job-posting="jobPosting" :alternate-locales="alternateLocales"
         :robots="robotsDirective ?? (noIndex ? 'noindex, follow' : null)" />
-      <AppClientConfig :settings="publicSettings" :publication="initialPublication" :email-verification-complete="emailVerificationComplete"
+      <AppClientConfig :companies="initialCompanies" :settings="publicSettings" :publication="initialPublication" :email-verification-complete="emailVerificationComplete"
         :public-languages="publicLanguages" />
       {{ assets(['resources/scss/app.scss', ...(staticPublicPage ? [] : ['resources/js/app.js']),
         ...(publicEntry ? ['resources/js/components/layouts/PublicLayout.vue', publicEntry] : [])]) }}
       <template v-if="recovery">
         <link rel="stylesheet" href="/pwa/medeo.css">
-        <link rel="stylesheet" href="/pwa/offline.css">
+        <link rel="stylesheet" href="/pwa/recovery.css">
       </template>
       <link id="platform-theme-stylesheet" rel="stylesheet" :href="route('web.theme.stylesheet')" />
     </head>

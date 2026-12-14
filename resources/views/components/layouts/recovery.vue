@@ -1,5 +1,5 @@
 <script setup>
-defineProps(['locale', 'robots', 'title', 'retry', 'status']);
+defineProps(['locale', 'robots', 'title', 'status']);
 </script>
 
 <template>
@@ -11,8 +11,7 @@ defineProps(['locale', 'robots', 'title', 'retry', 'status']);
       <meta name="robots" :content="robots">
       <title>{{ title }}</title>
       <link rel="stylesheet" href="/pwa/medeo.css">
-      <link rel="stylesheet" href="/pwa/offline.css">
-      <component v-if="retry" is="script" defer src="/pwa/offline.js"></component>
+      <link rel="stylesheet" href="/pwa/recovery.css">
     </head>
     <body class="recovery-document">
       <main :id="status ? 'http-error' : null" :data-status="status" class="recovery-shell">

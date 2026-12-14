@@ -1,0 +1,75 @@
+.seo-workspace {
+  container: seo / inline-size;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.seo-tabs .ui-tab-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.seo-panel {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+
+  .ui-card-body { flex: 1; }
+  .ui-card-footer { padding-block-start: 0; border: 0; }
+}
+
+.seo-panel-title {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.seo-filters {
+  padding: var(--ui-space-4);
+  border: var(--ui-border-width) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface);
+}
+
+.seo-overview, .seo-diagnostics {
+  display: grid;
+  gap: var(--ui-space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.seo-metrics {
+  display: grid;
+  gap: var(--ui-space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-grid-column-sm)), 1fr));
+
+  > * {
+    min-inline-size: 0;
+    padding: var(--ui-space-3);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-color-surface-muted);
+  }
+}
+
+@container seo (inline-size >= 46rem) {
+  .seo-overview { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .seo-diagnostics { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
+@container seo (inline-size < 34rem) {
+  .seo-tabs.ui-tabs .ui-tab-list {
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    grid-template-columns: none;
+    justify-content: start;
+    overflow-x: auto;
+    scroll-padding-inline: var(--ui-space-2);
+    padding: var(--ui-space-1);
+  }
+
+  .seo-tabs.ui-tabs .ui-tab {
+    inline-size: max-content;
+    max-inline-size: 85cqi;
+  }
+
+  .seo-filters { padding: var(--ui-space-3); }
+}

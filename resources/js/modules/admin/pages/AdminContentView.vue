@@ -10,6 +10,7 @@ import { starterFaqDraft } from '../faqDraft';
 import { validationErrors } from '@/components/forms/validationErrors';
 import { contentRevisions, listContent, saveContentDraft, transitionContent } from '@/modules/admin/api';
 import { defineAsyncComponent, computed, onScopeDispose, reactive, ref, watch } from 'vue';
+import AdminContentFilters from '../components/AdminContentFilters.vue';
 import AdminPageHeader from '@/modules/admin/components/AdminPageHeader.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiModal from '@/components/overlays/UiModal.vue';
@@ -22,7 +23,7 @@ import FormInput from '@/components/forms/FormInput.vue';
 import FormIdentifierInput from '@/components/forms/FormIdentifierInput.vue';
 import { TranslationTransition, translationTransitions } from '@/generated/enums';
 import { errorMessage } from '@/localization/apiErrors';
-import { faqSlug, readFaq } from '@/modules/public/content/faq';
+import { faqSlug, readFaq, isFaqComplete } from '@/modules/public/content/faq';
 import { useAuthStore } from '@/stores/auth';
 import { useLanguageStore } from '@/stores/language';
 import { useCopy } from '../../../localization/cabinets/admin';
@@ -42,13 +43,25 @@ const busy = ref(false);
 const error = ref('');
 const saved = ref(false);
 const fieldErrors = ref({});
+const filters = ref({});
 const page = ref(1);
 const form = reactive({});
 const revisions = ref([]);
 const historyPage = ref(1);
 const historyMeta = ref(null);
 const current = ref(null);
-const dirty = computed(() => current.value !== null && (form.title !== current.value.title || JSON.stringify(form.body) !== JSON.stringify(current.value.body_document ?? current.value.body)));
+const faqIndex = ref(0);
+const faqMode = ref('edit');
+const original = ref('');
+const discard = ref(false);
+const dirty = computed(() => editing.value && JSON.stringify(form) !== original.value);
+const incomplete = computed(() => props.faq && !isFaqComplete(form.body));
+
+function closeEditor() {
+    if (busy.value) return;
+    if (dirty.value) discard.value = true;
+    else editing.value = false;
+}
 const preview = ref(null);
 const confirmation = ref(false);
 const request = new AbortController();
@@ -61,7 +74,7 @@ const actions = computed(() => current.value === null ? [] : [TranslationTransit
     .filter((operation) => allowed(operation) && translationTransitions[operation].statuses.includes(current.value.status)));
 const { data, meta, loading, error: resultError, load } = useAdminQuery((signal) => props.faq
     ? contentRevisions(faqSlug, faqLocale.value, { signal })
-    : listContent({ params: { page: page.value }, signal }));
+    : listContent({ params: { ...filters.value, page: page.value }, signal, cache: false }));
 const faqRevision = computed(() => data.value?.[0]?.locale === faqLocale.value ? data.value[0] : null);
 const structuredFaq = computed(() => props.faq && readFaq(form.body) !== null);
 const columns = [
@@ -73,6 +86,7 @@ function useRevision(row) {
     current.value = row;
     form.title = row.title;
     form.body = row.body_document ?? row.body;
+    original.value = JSON.stringify(form);
 }
 
 function edit(row = {}, newTranslation = false) {
@@ -91,6 +105,7 @@ function edit(row = {}, newTranslation = false) {
         slug: row.slug ?? '', locale: row.locale ?? language.current, title: row.title ?? '',
         body: row.body_document ?? row.body ?? '',
     });
+    original.value = JSON.stringify(form);
     editing.value = true;
     if (row.slug && !newTranslation) void run(async () => {
         await loadHistory();
@@ -98,13 +113,19 @@ function edit(row = {}, newTranslation = false) {
     });
 }
 
-async function editFaq() {
+async function editFaq(index = 0, mode = 'edit', draft = null) {
+    faqIndex.value = index;
+    faqMode.value = mode;
     if (busy.value || loading.value || resultError.value) return;
     if (faqRevision.value) {
         edit(faqRevision.value);
         return;
     }
 
+    if (draft?.locale === faqLocale.value) {
+        edit(draft, true);
+        return;
+    }
     const locale = faqLocale.value;
     let starter;
     await run(async () => {
@@ -141,6 +162,7 @@ async function loadHistory(pageNumber = 1) {
 }
 
 function save() {
+    if (incomplete.value) return;
     return run(async () => {
         const { slug, locale, title, body } = form;
         const content = typeof body === 'string' ? { body } : { body_document: body };
@@ -170,6 +192,7 @@ watch(() => props.faq ? faqLocale.value : null, () => {
     editing.value = false;
     saved.value = false;
     error.value = '';
+    filters.value = {};
     page.value = 1;
     void load();
 }, { immediate: true });
@@ -190,15 +213,16 @@ const { text: uiText } = useLanguageStore();
     <UiAlert v-if="saved" variant="success" :message="uiText('admin.content.saved')" announce />
     <FaqLanguagePanel v-if="faq" v-model="faqLocale" :revision="faqRevision" :loading="loading" :busy="busy"
       :load-error="resultError" :edit-error="!editing ? error : ''" :reload="load" :edit="editFaq" />
-    <UiDataTable table-key="admin.content" v-else :columns="columns" :rows="data ?? []" :loading="loading" :error="resultError" :caption="uiText('admin.ui.public-content')"
+    <AdminContentFilters v-if="!faq" :loading="loading" @apply="filters = $event; showPage(1)" />
+    <UiDataTable table-key="admin.content" v-if="!faq" :columns="columns" :rows="data ?? []" :loading="loading" :error="resultError" :caption="uiText('admin.ui.public-content')"
       :page="meta?.current_page ?? 1" :last-page="meta?.last_page ?? 1" :total="meta?.total ?? null" @retry="load" @update:page="showPage">
       <template #cell-locale="{ value }"><UiFlagLabel :locale="value" :label="value" /></template>
       <template #cell-published_at="{ value }">{{ value ? uiText('common.ui.published') : uiText('offers.status.draft') }}</template>
       <template #cell-edit="{ row }"><UiButton icon="edit" variant="secondary" size="sm" @click="edit(row)">{{ uiText('common.ui.edit') }}</UiButton></template>
     </UiDataTable>
-    <UiModal v-model:open="editing" size="lg" :busy="busy" :close-label="uiText('common.ui.close')"
+    <UiModal v-if="editing" open scrollable :editor-icon="faq ? 'help' : 'document'" :size="faq ? 'xl' : 'lg'" :close-on-backdrop="false" :busy="busy" @close="closeEditor" :close-label="uiText('common.ui.close')"
       :title="uiText(faq ? 'navigation.footer.help' : newContent ? 'admin.ui.new-content' : 'admin.ui.public-content')">
-      <UiForm validation-route="audience.admin.content.draft" class="grid gap-4 sm:grid-cols-2" @submit="save">
+      <UiForm id="admin-content-editor" validation-route="audience.admin.content.draft" class="grid gap-4 sm:grid-cols-2" @submit="save">
         <FormErrorSummary :errors="fieldErrors" :field-ids="{ body_document: 'platform-content-body' }" focus-on-error class="sm:col-span-2" />
         <FormField v-if="!faq" id="platform-content-slug" name="slug" :label="uiText('admin.ui.slug')" :error="fieldErrors.slug" :readonly="!newContent || busy" required>
           <FormIdentifierInput v-model="form.slug" :source="form.title" :maxlength="80" pattern="[a-z0-9][a-z0-9\-]{0,79}" :data-autofocus="newContent ? '' : undefined" />
@@ -210,7 +234,7 @@ const { text: uiText } = useLanguageStore();
           <FormInput v-model.trim="form.title" maxlength="150" :data-autofocus="newContent && !faq ? undefined : ''" />
         </FormField>
         <UiRegion v-if="structuredFaq" id="platform-content-body" class="grid gap-2 sm:col-span-2" tabindex="-1">
-          <FaqQuestionsEditor v-model="form.body" :locale="faqLocale" :disabled="busy" />
+          <FaqQuestionsEditor v-model="form.body" :mode="faqMode" :initial-index="faqIndex" :locale="faqLocale" :disabled="busy" />
         </UiRegion>
         <FormField v-else id="platform-content-body" name="body" :label="language.text('navigation.admin.content')" class="sm:col-span-2"
           :error="fieldErrors.body_document ?? fieldErrors.body" :disabled="busy" required>
@@ -218,9 +242,7 @@ const { text: uiText } = useLanguageStore();
         </FormField>
         <UiText inherit v-if="current" class="sm:col-span-2 text-sm text-secondary">{{ uiText(`enums.translation_status.${current.status}.label`) }}</UiText>
         <UiAlert v-if="error" variant="danger" :message="error" class="sm:col-span-2" announce />
-        <UiRegion class="flex flex-wrap justify-end gap-2 sm:col-span-2">
-          <UiButton icon="close" variant="secondary" :disabled="busy" @click="editing = false">{{ uiText('editor.cancel') }}</UiButton>
-          <UiButton icon="save" type="submit" :loading="busy" :loading-label="uiText('components.loading')">{{ uiText('admin.ui.save-content') }}</UiButton>
+        <UiRegion v-if="actions.length" class="flex flex-wrap gap-2 sm:col-span-2">
           <UiButton icon="tasks" v-for="operation in actions" :key="operation" variant="secondary" :disabled="busy || dirty"
             @click="operation === TranslationTransition.Publish ? confirmation = true : move(operation)">{{ uiText(`enums.translation_transition.${operation}.label`) }}</UiButton>
         </UiRegion>
@@ -230,7 +252,14 @@ const { text: uiText } = useLanguageStore();
         :busy="busy" :dirty="dirty" :can-restore="allowed(TranslationTransition.Restore)"
         :restore="(version) => move(TranslationTransition.Restore, version)"
         @preview="preview = $event" @navigate="(next) => run(() => loadHistory(next))" @translate="edit({ slug: form.slug }, true)" />
+      <template #footer>
+        <UiButton icon="close" variant="secondary" :disabled="busy" @click="closeEditor">{{ uiText('editor.cancel') }}</UiButton>
+        <UiButton icon="save" type="submit" form="admin-content-editor" :disabled="incomplete" :loading="busy"
+          :loading-label="uiText('components.loading')">{{ uiText('admin.ui.save-content') }}</UiButton>
+      </template>
     </UiModal>
+    <UiConfirmDialog v-if="discard" open :title="uiText('admin.translations.discard')" :description="uiText('admin.catalog.discardHint')"
+      :confirm-label="uiText('admin.translations.discard')" @cancel="discard = false" @confirm="discard = false; editing = false" />
     <UiConfirmDialog v-if="confirmation" open :title="uiText('admin.content.publishTitle')" :description="uiText('admin.content.publishDescription')"
       :confirm-label="uiText('admin.translations.publish')" @cancel="confirmation = false" @confirm="move(TranslationTransition.Publish)" />
   </UiRegion>

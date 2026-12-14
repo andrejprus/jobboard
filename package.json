@@ -50,7 +50,7 @@
         "api:types": "node tools/api/frontend-types.mjs && php tools/api/client-routes.php",
         "check:api-types": "node tools/api/frontend-types.mjs --check && php tools/api/client-routes.php --check",
         "measure:lighthouse": "node tools/perf/lighthouse.mjs",
-        "lint:js": "eslint --max-warnings=0 --cache --cache-strategy content resources/js tests/js tests/e2e tests/visual tests/visual-routes \"tools/**/*.mjs\" \"*.config.{js,mjs}\" public/pwa/offline.js public/service-worker.js",
+        "lint:js": "eslint --max-warnings=0 --cache --cache-strategy content resources/js tests/js tests/e2e tests/visual tests/visual-routes \"tools/**/*.mjs\" \"*.config.{js,mjs}\" public/service-worker.js",
         "doctor": "node tools/execution/doctor.mjs",
         "doctor:all": "node tools/execution/doctor.mjs --all",
         "doctor:fix": "node tools/execution/doctor.mjs --fix",

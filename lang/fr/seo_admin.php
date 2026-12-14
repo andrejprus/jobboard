@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'before' => 'Avant',
+    'after' => 'Après',
+    'all_sections' => 'Toutes les rubriques SEO',
+    'all_checks' => 'Toutes les vérifications',
     'title' => 'Gestion du référencement',
     'description' => 'Gérez les métadonnées de recherche, les pages de destination et les redirections au même endroit.',
     'saved' => 'Modifications du référencement enregistrées.',

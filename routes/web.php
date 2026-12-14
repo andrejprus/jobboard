@@ -9,7 +9,6 @@ use App\Http\Controllers\Identity\VerificationController;
 use App\Http\Controllers\Jobs\Web\JobDiscoveryPageController;
 use App\Http\Controllers\Jobs\Web\JobPageController;
 use App\Http\Controllers\Jobs\Web\JobSitemapController;
-use App\Http\Controllers\Jobs\Web\OfflineJobPageController;
 use App\Http\Controllers\Jobs\Web\PublicJobsPageController;
 use App\Http\Controllers\Jobs\Web\ReferenceSeoPageController;
 use App\Http\Controllers\Jobs\Web\SeoLandingPageController;
@@ -61,13 +60,6 @@ Route::get('/sitemap-jobs-{firstId}.xml', [JobSitemapController::class, 'jobs'])
 Route::middleware([UseManagedLanguage::class, ApplySeoRedirect::class])->group(function () {
     $private = ['noIndex' => true, 'robotsDirective' => 'noindex, nofollow'];
     $privateHeaders = ['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => $private['robotsDirective']];
-
-    Route::prefix('pwa')->withoutMiddleware([
-        StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class, PreventRequestForgery::class,
-    ])->group(function () {
-        Route::get('/offline', OfflineJobPageController::class)->name('web.pwa.offline');
-        Route::get('/jobs', OfflineJobPageController::class)->middleware('throttle:60,1')->name('web.pwa.jobs');
-    });
 
     Route::get('/', [PublicJobsPageController::class, 'home'])->name('web.public.home');
     Route::get('/jobs', [PublicJobsPageController::class, 'index'])->name('web.public.jobs');

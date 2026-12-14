@@ -19,7 +19,7 @@ from pyftpdlib.servers import FTPServer
 
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / 'tools/deployment'))
-from ftp_release import DIRECT_RULES, OFFLINE_DIRECT_RULES, PREVIOUS_STATIC_RULES, make_plan, public_router_status, publish
+from ftp_release import DIRECT_RULES, LEGACY_SITE_RULES, OFFLINE_DIRECT_RULES, PREVIOUS_STATIC_RULES, make_plan, public_router_status, publish
 
 
 def write(root, path, content):
@@ -51,7 +51,7 @@ class DeployCommandTest(unittest.TestCase):
         for path in (
             'jobboard/app/Providers/AppServiceProvider.php', 'jobboard/bootstrap/app.php',
             'jobboard/composer.lock', 'jobboard/config/app.php', 'jobboard/routes/web.php', 'jobboard/vendor/autoload.php',
-            'public_html/index.php', 'public_html/.htaccess',
+            'public_html/index.php', 'public_html/.htaccess', 'public_html/service-worker.js', 'public_html/pwa/recovery.css',
         ):
             write(self.release, path, 'synthetic release fixture')
         write(self.domain, 'public_html/build/assets/old-asset.js', 'legacy asset')
@@ -152,12 +152,17 @@ class DeployCommandTest(unittest.TestCase):
         publish(legacy, {}, plan)
         legacy.delete.assert_called_once_with(old)
 
+        # Only previously published files from the manifest are eligible for removal.
+        retired = ['public_html/pwa/offline.css', 'public_html/pwa/offline.js']
+        for name in retired:
+            previous['files'][name] = 'a' * 64
+            write(self.domain, name, 'retired')
         # Also exercise a real FTP retry after the previous run already removed the file.
         write(self.domain, 'jobboard/.deploy-manifest.json', json.dumps(previous))
         files = ['jobboard/resources/contracts/core.json', 'jobboard/resources/contracts/openapi.json',
                  'jobboard/resources/fonts/seo/MedeoSans-Regular.ttf', 'public_html/service-worker.js', 'public_html/pwa/icon-192.png',
                  'public_html/pwa/icon-maskable-512.png', 'public_html/pwa/apple-touch-icon.png',
-                 'public_html/pwa/medeo.css', 'public_html/pwa/offline.css', 'public_html/pwa/offline.js', 'public_html/pwa/wayfinder.svg', 'public_html/pwa/region-map.svg']
+                 'public_html/pwa/medeo.css', 'public_html/pwa/recovery.css', 'public_html/pwa/wayfinder.svg', 'public_html/pwa/region-map.svg']
         for folder in ['pwa/fonts', 'maps']:
             files.extend('public_html/' + path.relative_to(PROJECT / 'public').as_posix()
                          for path in (PROJECT / 'public' / folder).iterdir() if path.is_file() and not path.name.startswith('.'))
@@ -169,6 +174,9 @@ class DeployCommandTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         state = json.loads((self.domain / 'jobboard/.deploy-manifest.json').read_text())
         self.assertNotIn(old, state['files'])
+        for name in retired:
+            self.assertNotIn(name, state['files'])
+            self.assertFalse((self.domain / name).exists())
         self.assertEqual(state['pending'], [])
         self.assertFalse((self.domain / 'public_html/maps/unregistered.php').exists())
         for path in files:
@@ -176,10 +184,12 @@ class DeployCommandTest(unittest.TestCase):
 
         # The direct-layout Apache router must serve every registered public file.
         router = Mock()
-        for rules in (PREVIOUS_STATIC_RULES, OFFLINE_DIRECT_RULES, DIRECT_RULES):
+        for rules in (PREVIOUS_STATIC_RULES, OFFLINE_DIRECT_RULES, LEGACY_SITE_RULES, DIRECT_RULES):
             router.read_file.return_value = rules
             self.assertEqual(public_router_status(router), rules)
         self.assertNotEqual(OFFLINE_DIRECT_RULES, DIRECT_RULES)
+        self.assertIn(b'<Files "service-worker.js">', DIRECT_RULES)
+        self.assertIn(b'Header set Cache-Control "no-cache"', DIRECT_RULES)
         router.read_file.return_value = OFFLINE_DIRECT_RULES + b'# custom rule'
         with self.assertRaises(ValueError):
             public_router_status(router)

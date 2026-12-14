@@ -8,7 +8,8 @@ import App from './App.vue'
 import router, { scrollBehavior } from './router'
 import { useLanguageStore } from './stores/language'
 import { logoutMarker, useAuthStore } from './stores/auth'
-import { startPwa } from './composables/pwa'
+import { listenForInstallPrompt } from './composables/pwa'
+import { retireWorker } from './retireWorker'
 import { routeLanguageGroups } from './localization/groups'
 import { installQuery, setSessionExpiredHandler } from './api/client'
 import { useFlashStore } from './stores/flash'
@@ -18,7 +19,8 @@ const app = createApp(App)
 app.use(createPinia())
 const language = useLanguageStore()
 const auth = useAuthStore()
-startPwa();
+listenForInstallPrompt();
+void retireWorker();
 window.addEventListener('storage', (event) => {
     if (event.key !== logoutMarker) return;
     auth.updateLogoutPending(event.newValue === '1', false);

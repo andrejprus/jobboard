@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('can:admin.candidates')->group(function () {
     Route::get('/candidates', [CandidateController::class, 'index'])->name('candidates.index');
     Route::get('/candidates/{candidate}', [CandidateController::class, 'show'])->where(RouteId::constraints('candidate'))->name('candidates.show');
+    Route::get('/candidates/{candidate}/avatar', [CandidateController::class, 'avatar'])->where(RouteId::constraints('candidate'))->name('candidates.avatar');
     Route::patch('/candidates/{candidate}', [CandidateController::class, 'update'])->where(RouteId::constraints('candidate'))->name('candidates.update');
 });
 

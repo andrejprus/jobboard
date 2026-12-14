@@ -75,15 +75,9 @@ final class JobQuery
         return JobSearchFilters::order($jobs, $filters)->limit(6)->get();
     }
 
-    /** @return Collection<int, JobListing> */
-    public function offlineSnapshot(): Collection
-    {
-        return JobSearchFilters::order($this->publicSummaries(), [])->limit(6)->get();
-    }
-
     public function publicSummaryPage(int $page, array $filters = [], ?array $location = null): LengthAwarePaginator
     {
-        $jobs = $this->publicSummaries(indexableOnly: true);
+        $jobs = $this->publicSummaries();
         if ($location !== null) {
             JobSearchFilters::apply($jobs, $filters, $location);
         }
@@ -92,9 +86,9 @@ final class JobQuery
     }
 
     /** @return Builder<JobListing> */
-    private function publicSummaries(bool $indexableOnly = false): Builder
+    private function publicSummaries(): Builder
     {
-        return JobListing::query()->availableForDiscovery($indexableOnly)
+        return JobListing::query()->availableForDiscovery(indexableOnly: true)
             ->select(['id', 'company_id', 'title', 'slug', 'country', 'city'])
             ->with('company:id,name');
     }

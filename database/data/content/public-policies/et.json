@@ -21,7 +21,7 @@
     "{appName} kasutab veebilehe tööks ja valikute meeldejätmiseks küpsiseid ja brauseri salvestusruumi.",
     ["Seansi- ja turbeküpsised", "Seansiküpsis hoiab sind sisse logituna ning seob päringud seansiga. XSRF-TOKEN kaitseb vorme ja kontomuudatusi võltsitud päringute eest. Seansiküpsised aeguvad veebilehe seadete järgi. Nende blokeerimine võib takistada sisselogimist ja vormide esitamist."],
     ["Keel ja liides", "Kui keele meeldejätmine on sisse lülitatud, säilitab brauser keele järgmisteks külastusteks. Muidu jääb keel praeguse vahelehe seansimällu. Mõned konto tabelid jätavad selles seadmes meelde ka paigutuse. Allolev valik juhib keele meeldejätmist. Küpsis jobboard_locale_memory hoiab kuni aasta meeles, et keele meeldejätmine on välja lülitatud. Uuesti sisselülitamisel küpsis eemaldatakse. Võti jobboard-locale talletab brauseris keele koodi."],
-    ["Võrguühenduseta failid ja puhastamine", "Võrguühenduseta kasutuse korral võib brauser salvestada avalike tööpakkumiste eelvaated ja rakenduse failid. Küpsised, eelistused ja failid saad brauseri seadetes kustutada. See võib sind välja logida ja kohalikud eelistused lähtestada. Portaali {appName} konto jääb alles."]
+    ["Brauseri andmete kustutamine", "Küpsised ja salvestatud eelistused saad kustutada brauseri saidiseadetes. Seejärel võib olla vaja uuesti sisse logida ja eelistused uuesti määrata. Sinu konto portaalis {appName} säilib."]
   ],
   "accessibility": [
     "Ligipääsetavuse teatis",

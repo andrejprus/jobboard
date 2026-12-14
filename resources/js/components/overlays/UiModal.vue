@@ -7,6 +7,7 @@ import { focusableIn } from '@/composables/useDisclosure';
 
 const props = defineProps({
     open: Boolean,
+    editorIcon: String,
     title: { type: String, default: '' },
     description: { type: String, default: '' },
     label: String,
@@ -90,7 +91,7 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport to="body">
-    <dialog v-if="open" ref="dialog" class="ui-dialog" :role="role" :data-size="size" :data-placement="placement" :data-scrollable="scrollable || undefined"
+    <dialog v-if="open" ref="dialog" class="ui-dialog" :role="role" :data-editor="editorIcon || undefined" :data-size="size" :data-placement="placement" :data-scrollable="scrollable || undefined"
       aria-modal="true" :aria-labelledby="title ? id + '-title' : undefined" :aria-label="title ? undefined : label ?? t('components.dialog.label')"
       :aria-describedby="description ? id + '-description' : undefined" :aria-busy="busy || undefined"
       @click="dismissOnBackdrop" @keydown="keydown" @cancel.prevent="closeOnEscape && requestClose('escape')">
@@ -98,7 +99,12 @@ onBeforeUnmount(() => {
         <header v-if="title || description || showClose || $slots.header" class="ui-dialog-header">
           <div>
             <h2 v-if="$slots.header && title" :id="id + '-title'" class="sr-only">{{ title }}</h2>
-            <slot name="header"><h2 v-if="title" :id="id + '-title'">{{ title }}</h2></slot>
+            <slot name="header">
+              <h2 v-if="title" :id="id + '-title'">
+                <UiIcon v-if="editorIcon" :name="editorIcon" size="navigation" decorative />
+                <span>{{ title }}</span>
+              </h2>
+            </slot>
             <p v-if="description" :id="id + '-description'">{{ description }}</p>
           </div>
           <UiIconButton v-if="showClose" :label="closeLabel ?? t('components.dialog.close')" variant="ghost" size="sm" :disabled="busy" @click="requestClose('button')">

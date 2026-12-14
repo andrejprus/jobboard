@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'before' => 'Pirms',
+    'after' => 'Pēc',
+    'all_sections' => 'Visas SEO sadaļas',
+    'all_checks' => 'Visas pārbaudes',
     'title' => 'SEO pārvaldība',
     'description' => 'Pārvaldiet meklēšanas metadatus, mērķlapas un novirzīšanas vienā darbvietā.',
     'saved' => 'SEO izmaiņas saglabātas.',
